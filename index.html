@@ -710,7 +710,7 @@ function renderCash(){
   else{ch.classList.add('less');$('chgL').innerHTML=I.warn+'Kurang';$('chgV').textContent='Rp '+num(-d);}
   const ready=rcv>0&&d>=0,g=$('goBtn');g.classList.toggle('pay',ready);g.innerHTML=ready?I.check+'BAYAR':'OK';
   $('uangPas').classList.toggle('on',rcv>0&&d===0);
-  document.querySelectorAll('[data-a]').forEach(b=>{const c=cnt[b.dataset.a]||0;b.querySelector('b').innerHTML=num(b.dataset.a/1000)+'rb'+(c?`<span class="cnt">${c}</span>`:'');});
+  document.querySelectorAll('#notes [data-a]').forEach(b=>{const c=cnt[b.dataset.a]||0;const bb=b.querySelector('b');if(bb)bb.innerHTML=num(b.dataset.a/1000)+'rb'+(c?`<span class="cnt">${c}</span>`:'');});
   $('cashErr').textContent='';
 }
 const resetCnt=()=>PECAHAN.forEach(([v])=>cnt[v]=0);
