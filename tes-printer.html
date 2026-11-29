@@ -18,7 +18,7 @@
 </style>
 </head>
 <body>
-<h1>Tes Printer Bluetooth</h1>
+<h1>Tes Printer Bluetooth <small style="font-size:13px;color:#888">v2</small></h1>
 <p class="sub">Cek apakah printer bisa dicetak langsung dari Chrome (tanpa RawBT).</p>
 
 <div class="card">
@@ -58,18 +58,22 @@ $('bConn').onclick=async()=>{
     log('GATT tersambung');
     const svcs=await srv.getPrimaryServices();
     log('Layanan ditemukan: '+svcs.length);
-    ch=null;
+    ch=null;const cands=[];
     for(const s of svcs){
       let chars=[];try{chars=await s.getCharacteristics();}catch(e){}
       for(const c of chars){
         const p=c.properties;const w=p.write||p.writeWithoutResponse;
-        log(' - '+s.uuid.slice(0,8)+' / '+c.uuid.slice(0,8)+(w?'  [bisa tulis]':''));
-        if(w&&!ch)ch=c;
+        log(' - '+s.uuid.slice(0,8)+' / '+c.uuid.slice(0,8)+(w?'  [bisa tulis'+(p.writeWithoutResponse?', cepat':'')+']':''));
+        if(w)cands.push(c);
       }
     }
+    const PREF=['49535343-8841','00002af1','bef8d6c9','0000ff02','0000ae01','0000ffe1'];
+    for(const pre of PREF){ch=cands.find(c=>c.uuid.startsWith(pre));if(ch)break;}
+    if(!ch)ch=cands[0]||null;
+    chunk=180;
     if(!ch){st('Tersambung, tapi tidak ada jalur cetak','bad');log('Tidak menemukan karakteristik yang bisa ditulis.');return;}
     st('Tersambung ✓ '+(dev.name||''),'ok');
-    log('Jalur cetak: '+ch.uuid);
+    log('Jalur cetak dipakai: '+ch.uuid+(ch.properties.writeWithoutResponse?' (cepat)':''));
     ['bText','bImg','bKick'].forEach(i=>$(i).disabled=false);
   }catch(e){
     log('Gagal: '+e.name+' – '+e.message);
@@ -78,7 +82,14 @@ $('bConn').onclick=async()=>{
   }
 };
 
-async function send(bytes){
+let busy=false;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function lock(on){busy=on;['bText','bImg','bKick'].forEach(i=>$(i).disabled=on||!ch);}
+async function send(bytes,label){
+  if(busy){log('Tunggu, masih mengirim…');throw new Error('sibuk');}
+  lock(true);
+  try{return await sendRaw(bytes,label);}finally{lock(false);}
+}
+async function sendRaw(bytes,label){
   const t0=performance.now();
   const useNR=ch.properties.writeWithoutResponse;
   for(let i=0;i<bytes.length;){
@@ -88,8 +99,11 @@ async function send(bytes){
       else if(ch.writeValueWithResponse)await ch.writeValueWithResponse(part);
       else await ch.writeValue(part);
       i+=part.length;
+      if(useNR)await sleep(3);
+      if(label&&bytes.length>2000&&(i%(chunk*40)<chunk))st(label+' '+Math.round(i*100/bytes.length)+'%','ok');
     }catch(e){
-      if(chunk>20){chunk=20;log('Ukuran paket diperkecil ke 20 byte');continue;}
+      const next=chunk>100?100:chunk>50?50:chunk>20?20:0;
+      if(next){chunk=next;log('Ukuran paket diperkecil ke '+chunk+' byte');await sleep(50);continue;}
       throw e;
     }
   }
@@ -98,7 +112,7 @@ async function send(bytes){
 const enc=s=>new TextEncoder().encode(s);
 function cat(...a){const n=a.reduce((x,y)=>x+y.length,0);const o=new Uint8Array(n);let k=0;a.forEach(x=>{o.set(x,k);k+=x.length;});return o;}
 
-$('bText').onclick=async()=>{
+$('bText').onclick=async()=>{if(busy)return;
   try{
     const ESC=0x1B,GS=0x1D;
     const data=cat(new Uint8Array([ESC,0x40,ESC,0x61,1,ESC,0x45,1]),enc('J STORE HIJAB\n'),new Uint8Array([ESC,0x45,0]),
@@ -109,7 +123,7 @@ $('bText').onclick=async()=>{
   }catch(e){log('Gagal cetak teks: '+e.message);}
 };
 
-$('bKick').onclick=async()=>{
+$('bKick').onclick=async()=>{if(busy)return;
   try{const ms=await send(new Uint8Array([0x1B,0x70,0x00,0x19,0xFA,0x1B,0x70,0x01,0x19,0xFA]));log('Perintah buka laci terkirim ('+ms+' ms)');}
   catch(e){log('Gagal buka laci: '+e.message);}
 };
@@ -133,9 +147,9 @@ function raster(cv){
     for(let y=y0;y<y0+h;y++)for(let bx=0;bx<bw;bx++){let b=0;for(let k=0;k<8;k++){const i=(y*W+bx*8+k)*4;if(d[i]<128)b|=0x80>>k;}out.push(b);}}
   out.push(0x1B,0x64,4);return new Uint8Array(out);
 }
-$('bImg').onclick=async()=>{
-  try{const data=raster(sampleCanvas());log('Mengirim struk gambar '+data.length+' byte…');const ms=await send(data);log('Struk gambar terkirim dalam '+(ms/1000).toFixed(1)+' detik');}
-  catch(e){log('Gagal cetak gambar: '+e.message);}
+$('bImg').onclick=async()=>{if(busy)return;
+  try{const data=raster(sampleCanvas());log('Mengirim struk gambar '+data.length+' byte…');const ms=await send(data,'Mencetak gambar');st('Tersambung ✓','ok');log('Struk gambar terkirim dalam '+(ms/1000).toFixed(1)+' detik');}
+  catch(e){if(e.message!=='sibuk')log('Gagal cetak gambar: '+e.message+' (paket '+chunk+' byte)');}
 };
 </script>
 </body>
