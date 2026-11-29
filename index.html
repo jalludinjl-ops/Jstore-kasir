@@ -940,43 +940,55 @@ const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(ne
 function bleReady(){return !!(BLE.ch&&BLE.dev&&BLE.dev.gatt.connected);}
 function updPrn(state){
   if(!hasBLE)return;
-  const ok=bleReady(),busy=state==='busy';
-  document.querySelectorAll('.prn').forEach(e=>{e.className='prn sync '+(ok?'ok':busy?'busy':'off');
-    e.innerHTML=`<i></i>${ok?'Printer siap':busy?'Menyambung printer…':'Sambungkan printer'}`;e.hidden=false;});
+  const known=!!BLE.dev,busy=state==='busy'||(state!=='idle'&&!!BLE.connecting&&state!==undefined);
+  const nm=(BLE.dev&&BLE.dev.name)||'siap';
+  document.querySelectorAll('.prn').forEach(e=>{e.className='prn sync '+(busy?'busy':known?'ok':'off');
+    e.innerHTML=`<i></i>${busy?'Menghubungkan printer…':known?'Printer '+nm:'Sambungkan printer'}`;e.hidden=false;});
 }
 async function bleSetup(dev){
-  if(!dev.__jl){dev.__jl=1;dev.addEventListener('gattserverdisconnected',()=>{BLE.ch=null;updPrn();});}
-  const srv=await withTimeout(dev.gatt.connect(),6000);
+  if(!dev.__jl){dev.__jl=1;dev.addEventListener('gattserverdisconnected',()=>{BLE.ch=null;});}   // putus saat diam itu wajar; disambung lagi saat mencetak
+  const srv=await withTimeout(dev.gatt.connect(),7000);
   const cands=[];
   for(const sv of await srv.getPrimaryServices()){let cs=[];try{cs=await sv.getCharacteristics();}catch(_){}
     cs.forEach(c=>{if(c.properties.write||c.properties.writeWithoutResponse)cands.push(c);});}
   let ch=null;for(const pre of BLE_PREF){ch=cands.find(c=>c.uuid.startsWith(pre));if(ch)break;}
   ch=ch||cands[0];if(!ch)throw new Error('Jalur cetak printer tidak ditemukan');
   BLE.dev=dev;BLE.ch=ch;BLE.chunk=180;try{localStorage.setItem('jstore_prn',dev.id);}catch(_){}
-  updPrn();return true;
+  return true;
 }
-/* interactive=true boleh menampilkan daftar perangkat (harus dari ketukan) */
+/* sambung ulang ke printer yang sudah dipilih, dicoba beberapa kali */
+async function bleReconnect(dev,tries){
+  let last=null;
+  for(let n=0;n<tries;n++){
+    try{if(dev.gatt.connected&&!BLE.ch){try{dev.gatt.disconnect();}catch(_){}await sleep(300);}
+      return await bleSetup(dev);}
+    catch(e){last=e;try{dev.gatt.disconnect();}catch(_){}await sleep(800+n*700);}
+  }
+  throw last||new Error('gagal');
+}
+/* interactive=true: tampilkan daftar printer (harus langsung dari ketukan) */
 async function bleConnect(interactive){
   if(bleReady())return true;
   if(BLE.connecting)return BLE.connecting;
-  BLE.connecting=(async()=>{
+  const job=(async()=>{
+    await sleep(0);
     updPrn('busy');
     try{
       if(interactive){
-        // dari ketukan: langsung tampilkan daftar printer (Chrome mewajibkan ini dipanggil segera setelah ketukan)
         const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BLE_SVCS});
-        return await bleSetup(d);
+        BLE.dev=d;return await bleReconnect(d,3);
       }
-      if(BLE.dev){try{return await bleSetup(BLE.dev);}catch(_){}}
-      if(navigator.bluetooth.getDevices){try{const ds=await navigator.bluetooth.getDevices();let id=null;try{id=localStorage.getItem('jstore_prn');}catch(_){}
-        const d=ds.find(x=>x.id===id)||ds[0];if(d){try{return await bleSetup(d);}catch(_){}}}catch(_){}}
+      if(BLE.dev)return await bleReconnect(BLE.dev,3);
+      if(navigator.bluetooth.getDevices){const ds=await navigator.bluetooth.getDevices();let id=null;try{id=localStorage.getItem('jstore_prn');}catch(_){}
+        const d=ds.find(x=>x.id===id)||ds[0];if(d){BLE.dev=d;return await bleReconnect(d,2);}}
       return false;
     }catch(e){console.warn('BLE',e);
-      if(interactive&&e&&e.name!=='NotFoundError')toast('Printer gagal tersambung: '+(e.message||e.name)+' · matikan-nyalakan printer lalu coba lagi',5000);
+      if(e&&e.name!=='NotFoundError'&&BLE.dev)toast('Printer belum merespons · pastikan printer menyala, lalu cetak ulang dari Riwayat',4500);
       return false;}
-    finally{BLE.connecting=null;updPrn();}
+    finally{updPrn();}
   })();
-  return BLE.connecting;
+  BLE.connecting=job;job.finally(()=>{if(BLE.connecting===job){BLE.connecting=null;updPrn();}});
+  return job;
 }
 function bleSend(bytes){
   const job=BLE.q.then(async()=>{
@@ -1012,15 +1024,18 @@ async function printModel(L,kick,key,after){
       let bytesP=(key&&__prep.has(key))?__prep.get(key):null;
       if(!bytesP)bytesP=modelToCanvas(L).then(cv=>canvasToEscBytes(cv,!!kick));
       if(hasBLE){
-        const ok=bleReady()||(BLE.dev?await bleConnect(false):false)||await bleConnect(true);
+        const ok=bleReady()||(BLE.dev?await bleConnect(false):await bleConnect(true));
         if(ok){
           toast(kick?'Mencetak & membuka laci…':'Mencetak…',1800);
           const bytes=await bytesP;window.__lastPrint='ble:'+bytesToB64(bytes);
-          try{await bleSend(bytes);toast(kick?'Struk tercetak · laci terbuka':'Struk tercetak',1600);if(after)after();}
+          try{
+            try{await bleSend(bytes);}
+            catch(e1){BLE.ch=null;if(!(await bleConnect(false)))throw e1;await bleSend(bytes);}   // putus di tengah: sambung ulang & kirim lagi
+            toast(kick?'Struk tercetak · laci terbuka':'Struk tercetak',1600);if(after)after();}
           catch(e){console.error(e);toast('Gagal mencetak · koneksi printer terputus. Cetak ulang dari Riwayat.',4000);updPrn();if(after)after();}
           return;
         }
-        toast('Printer belum tersambung · ketuk "Sambungkan printer", lalu cetak ulang dari Riwayat',4500);
+        if(!BLE.dev)toast('Printer belum dipilih · ketuk "Sambungkan printer", lalu cetak ulang dari Riwayat',4500);
         if(after)after();return;
       }
       toast(kick?'Mencetak & membuka laci…':'Mengirim ke printer…',1500);
@@ -1032,9 +1047,9 @@ async function printModel(L,kick,key,after){
   }catch(e){console.error(e);toast('Gagal menyiapkan struk');}
 }
 if(hasBLE){
-  document.addEventListener('click',e=>{const p=e.target.closest('.prn');if(p&&!bleReady()){BLE.connecting=null;bleConnect(true);}});
-  setTimeout(()=>{updPrn();bleConnect(false);},800);           // coba sambung otomatis ke printer terakhir
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!bleReady())bleConnect(false);});
+  // ketuk tanda printer: pilih / ganti printer
+  document.addEventListener('click',e=>{const p=e.target.closest('.prn');if(p&&!BLE.connecting)bleConnect(true).then(ok=>{if(ok)toast('Printer tersambung ✓',1500);});});
+  setTimeout(()=>{updPrn();bleConnect(false);},800);           // sekali saat aplikasi dibuka: kenali printer terakhir (bila Chrome mengizinkan)
 }
 
 /* =================== HALAMAN STRUK =================== */
