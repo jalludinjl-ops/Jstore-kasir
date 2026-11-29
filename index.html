@@ -868,7 +868,7 @@ let logoImg=null;
 function loadLogo(){return new Promise(r=>{if(logoImg)return r(logoImg);const im=new Image();im.onload=()=>{logoImg=im;r(im);};im.onerror=()=>r(null);im.src=LOGO;});}
 async function modelToCanvas(L){
   const W=384,P=8,FS={s:17,n:20,l:24,xl:34},LH=1.38,F="'IBM Plex Mono',monospace";
-  try{await document.fonts.load(`700 20px ${F}`);await document.fonts.load(`400 20px ${F}`);}catch(e){}
+  if(!window.__fontsOk){try{await Promise.race([Promise.all([document.fonts.load(`700 20px ${F}`),document.fonts.load(`400 20px ${F}`)]),new Promise(r=>setTimeout(r,1500))]);window.__fontsOk=true;}catch(e){}}
   const img=await loadLogo();
   const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
   const font=(x)=>`${x.b?'700':'400'} ${FS[x.z||'n']}px ${F}`;
@@ -921,20 +921,31 @@ function canvasToEscPos(cv,kick){
 let __printPending=false;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&__printPending){__printPending=false;try{window.stop();}catch(_){}}});
 const isAndroid=/Android/i.test(navigator.userAgent);
-async function printModel(L,kick){
+/* siapkan data cetak lebih awal supaya tombol Print langsung jalan */
+const __prep=new Map();
+function prepPrint(key,L,kick){if(!isAndroid)return;const pr=modelToCanvas(L).then(cv=>canvasToEscPos(cv,!!kick));pr.catch(()=>{});__prep.set(key,pr);}
+let __afterPrint=null;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&__afterPrint){const f=__afterPrint;__afterPrint=null;setTimeout(f,300);}});
+function sendRawbt(b64,after){
+  const url='intent:base64,'+b64+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';
+  window.__lastPrint='rawbt:base64,'+b64;
+  const a=document.createElement('a');a.href=url;a.rel='noopener';a.style.display='none';document.body.appendChild(a);
+  a.click();setTimeout(()=>{a.remove();try{window.stop();}catch(_){}} ,1500);   // RawBT: cetak langsung; stop() agar halaman kasir tidak 'menggantung'
+  __printPending=true;__needReload=true;
+  if(after){__afterPrint=after;setTimeout(()=>{if(__afterPrint===after&&!document.hidden){__afterPrint=null;after();}},7000);}  // jaga-jaga bila RawBT tidak tampil
+}
+async function printModel(L,kick,key,after){
   try{
     if(isAndroid){
-      toast(kick?'Mencetak & membuka laci…':'Mengirim ke printer…');
-      const cv=await modelToCanvas(L);const b64=canvasToEscPos(cv,!!kick);
-      const url='intent:base64,'+b64+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';
-      window.__lastPrint='rawbt:base64,'+b64;
-      const a=document.createElement('a');a.href=url;a.rel='noopener';a.style.display='none';document.body.appendChild(a);
-      a.click();setTimeout(()=>{a.remove();try{window.stop();}catch(_){}} ,1500);    // RawBT: cetak langsung; stop() agar halaman kasir tidak 'menggantung'
-      __printPending=true;__needReload=true;
+      toast(kick?'Mencetak & membuka laci…':'Mengirim ke printer…',1500);
+      let b64=null;
+      if(key&&__prep.has(key)){try{b64=await __prep.get(key);}catch(_){b64=null;}}
+      if(!b64){const cv=await modelToCanvas(L);b64=canvasToEscPos(cv,!!kick);}
+      sendRawbt(b64,after);
       return;
     }
     $('printRc').innerHTML=modelHtml(L);window.__lastPrint='window.print';
-    setTimeout(()=>{try{window.print();}catch(e){toast('Print tidak bisa dijalankan di sini');}},50);
+    setTimeout(()=>{try{window.print();}catch(e){toast('Print tidak bisa dijalankan di sini');}if(after)setTimeout(after,500);},50);
   }catch(e){console.error(e);toast('Gagal menyiapkan struk');}
 }
 
@@ -942,12 +953,14 @@ async function printModel(L,kick){
 let curStruk=null,strukFrom='baru';
 function showStruk(t,from){
   curStruk=t;strukFrom=from;$('rcptScreen').innerHTML=modelHtml(receiptModel(t));
+  prepPrint('struk:'+t.kode+':'+from,receiptModel(t),from==='baru'&&t.metode==='CASH');
   $('strukSub').innerHTML=from==='baru'?(navigator.onLine||!API_URL?`<span class="okline">${I.check}Transaksi tersimpan</span> · siap dicetak`:`<span class="okline" style="color:#B5481E">${I.check}Tersimpan di tablet</span> · terkirim otomatis saat online`):'Cetak ulang · #'+t.kode;
   $('newBtn').classList.toggle('hidden',from!=='baru');go('struk');
 }
 $('strukBack').onclick=()=>{if(strukFrom==='riwayat')go('riwayat');else go('home');};
 $('newBtn').onclick=()=>go('input');
-$('printBtn').onclick=()=>{if(curStruk)printModel(receiptModel(curStruk),strukFrom==='baru'&&curStruk.metode==='CASH');};
+$('printBtn').onclick=()=>{if(!curStruk)return;const t=curStruk,from=strukFrom;
+  printModel(receiptModel(t),from==='baru'&&t.metode==='CASH','struk:'+t.kode+':'+from,from==='baru'?()=>go('home'):null);};
 
 /* =================== RIWAYAT TRANSAKSI =================== */
 let rDate=todayStr(),rRows=[],rCur=null;
@@ -1060,10 +1073,10 @@ async function loadClosing(){
       :'<div class="tempty" style="grid-column:1/-1">Belum ada penjualan hari ini</div>';
     $('cSubtotal').textContent='Rp '+num(A.sub);$('cDisc').textContent='-Rp '+num(A.disc);$('cTotal').textContent='Rp '+num(A.tot);
     $('cCash').textContent='Rp '+num(A.cash);$('cQris').textContent='Rp '+num(A.qris);
-    cModel=closingModel(A,ds,jam);$('cRcpt').innerHTML=modelHtml(cModel);
+    cModel=closingModel(A,ds,jam);$('cRcpt').innerHTML=modelHtml(cModel);prepPrint('closing',cModel,true);
   }catch(e){console.error(e);toast('Gagal memuat closing. Cek internet.');}finally{busy(false);}
 }
-$('cPrint').onclick=()=>{if(cModel)printModel(cModel,true);};
+$('cPrint').onclick=()=>{if(cModel)printModel(cModel,true,'closing');};
 $('mClosing').onclick=()=>{go('closing');loadClosing();};
 
 render();updSync();flush();
