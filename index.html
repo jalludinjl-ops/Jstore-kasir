@@ -962,13 +962,18 @@ async function bleConnect(interactive){
   BLE.connecting=(async()=>{
     updPrn('busy');
     try{
+      if(interactive){
+        // dari ketukan: langsung tampilkan daftar printer (Chrome mewajibkan ini dipanggil segera setelah ketukan)
+        const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BLE_SVCS});
+        return await bleSetup(d);
+      }
       if(BLE.dev){try{return await bleSetup(BLE.dev);}catch(_){}}
       if(navigator.bluetooth.getDevices){try{const ds=await navigator.bluetooth.getDevices();let id=null;try{id=localStorage.getItem('jstore_prn');}catch(_){}
         const d=ds.find(x=>x.id===id)||ds[0];if(d){try{return await bleSetup(d);}catch(_){}}}catch(_){}}
-      if(!interactive)return false;
-      const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BLE_SVCS});
-      return await bleSetup(d);
-    }catch(e){console.warn('BLE',e);return false;}
+      return false;
+    }catch(e){console.warn('BLE',e);
+      if(interactive&&e&&e.name!=='NotFoundError')toast('Printer gagal tersambung: '+(e.message||e.name)+' · matikan-nyalakan printer lalu coba lagi',5000);
+      return false;}
     finally{BLE.connecting=null;updPrn();}
   })();
   return BLE.connecting;
@@ -1007,7 +1012,7 @@ async function printModel(L,kick,key,after){
       let bytesP=(key&&__prep.has(key))?__prep.get(key):null;
       if(!bytesP)bytesP=modelToCanvas(L).then(cv=>canvasToEscBytes(cv,!!kick));
       if(hasBLE){
-        const ok=await bleConnect(true);             // dipanggil dari ketukan: boleh munculkan pilihan printer
+        const ok=bleReady()||(BLE.dev?await bleConnect(false):false)||await bleConnect(true);
         if(ok){
           toast(kick?'Mencetak & membuka laci…':'Mencetak…',1800);
           const bytes=await bytesP;window.__lastPrint='ble:'+bytesToB64(bytes);
@@ -1027,7 +1032,7 @@ async function printModel(L,kick,key,after){
   }catch(e){console.error(e);toast('Gagal menyiapkan struk');}
 }
 if(hasBLE){
-  document.addEventListener('click',e=>{const p=e.target.closest('.prn');if(p&&!bleReady())bleConnect(true);});
+  document.addEventListener('click',e=>{const p=e.target.closest('.prn');if(p&&!bleReady()){BLE.connecting=null;bleConnect(true);}});
   setTimeout(()=>{updPrn();bleConnect(false);},800);           // coba sambung otomatis ke printer terakhir
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!bleReady())bleConnect(false);});
 }
