@@ -821,7 +821,13 @@ function hapusTrx(kode){
   sdb();flush();return jam;
 }
 function finishPay(metode,bayar){
-  try{const trx=saveTrx(buildTrx(metode,bayar));closePay();showStruk(trx,'baru');resetInput();}
+  try{const trx=saveTrx(buildTrx(metode,bayar));closePay();resetInput();curStruk=trx;strukFrom='baru';
+    const off=API_URL&&!navigator.onLine;
+    // langsung cetak struk (laci terbuka bila CASH), lalu kembali ke Beranda
+    printModel(receiptModel(trx),trx.metode==='CASH',null,()=>{go('home');});
+    if(!isAndroid)return;
+    setTimeout(()=>toast(off?'Tersimpan di tablet · #'+trx.kode+' · terkirim saat online':'Transaksi #'+trx.kode+' tersimpan · mencetak struk…',2500),50);
+  }
   catch(err){console.error(err);toast('Gagal menyimpan transaksi');}
 }
 window.addEventListener('online',()=>{updSync();flush();});
