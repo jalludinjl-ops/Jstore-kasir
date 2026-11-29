@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tes Printer Bluetooth — J Store</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#F4F3EF;color:#141413;margin:0;padding:24px;max-width:760px;margin:auto}
+  h1{font-size:22px;margin:0 0 4px}
+  p.sub{margin:0 0 20px;color:#5F5E5A}
+  .card{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  button{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:12px;padding:14px 18px;margin:6px 6px 6px 0;background:#141413;color:#fff;cursor:pointer}
+  button.sec{background:#E8E7E3;color:#141413}
+  button:disabled{opacity:.35}
+  #st{font-weight:700}
+  .ok{color:#1E6B42}.bad{color:#B3261E}
+  pre{background:#141413;color:#E8E7E3;border-radius:12px;padding:12px;font-size:12.5px;white-space:pre-wrap;max-height:300px;overflow:auto;margin:0}
+</style>
+</head>
+<body>
+<h1>Tes Printer Bluetooth</h1>
+<p class="sub">Cek apakah printer bisa dicetak langsung dari Chrome (tanpa RawBT).</p>
+
+<div class="card">
+  <div>Status: <span id="st">Belum tersambung</span></div>
+  <button id="bConn">1. Sambungkan printer</button>
+</div>
+
+<div class="card">
+  <button id="bText" disabled>2. Tes cetak teks</button>
+  <button id="bImg" disabled>3. Tes cetak struk (gambar)</button>
+  <button id="bKick" class="sec" disabled>4. Tes buka laci</button>
+</div>
+
+<div class="card"><pre id="log">Log akan muncul di sini…</pre></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const logEl=$('log');let first=true;
+function log(m){if(first){logEl.textContent='';first=false;}logEl.textContent+=m+'\n';logEl.scrollTop=1e9;}
+function st(m,cls){$('st').textContent=m;$('st').className=cls||'';}
+
+// layanan BLE yang umum dipakai printer thermal
+const SERVICES=['000018f0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455',
+  '0000ff00-0000-1000-8000-00805f9b34fb','0000ae30-0000-1000-8000-00805f9b34fb','0000fee7-0000-1000-8000-00805f9b34fb',
+  '0000ffe0-0000-1000-8000-00805f9b34fb','0000ae00-0000-1000-8000-00805f9b34fb','0000af30-0000-1000-8000-00805f9b34fb'];
+let dev=null,ch=null,chunk=180;
+
+$('bConn').onclick=async()=>{
+  if(!navigator.bluetooth){st('Chrome ini tidak mendukung Web Bluetooth','bad');log('navigator.bluetooth tidak ada. Pastikan dibuka di Chrome Android lewat https.');return;}
+  try{
+    st('Memilih printer…');
+    dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SERVICES});
+    log('Dipilih: '+(dev.name||'(tanpa nama)')+'  id='+dev.id);
+    dev.addEventListener('gattserverdisconnected',()=>{st('Terputus','bad');log('Koneksi terputus');});
+    st('Menyambung…');
+    const srv=await dev.gatt.connect();
+    log('GATT tersambung');
+    const svcs=await srv.getPrimaryServices();
+    log('Layanan ditemukan: '+svcs.length);
+    ch=null;
+    for(const s of svcs){
+      let chars=[];try{chars=await s.getCharacteristics();}catch(e){}
+      for(const c of chars){
+        const p=c.properties;const w=p.write||p.writeWithoutResponse;
+        log(' - '+s.uuid.slice(0,8)+' / '+c.uuid.slice(0,8)+(w?'  [bisa tulis]':''));
+        if(w&&!ch)ch=c;
+      }
+    }
+    if(!ch){st('Tersambung, tapi tidak ada jalur cetak','bad');log('Tidak menemukan karakteristik yang bisa ditulis.');return;}
+    st('Tersambung ✓ '+(dev.name||''),'ok');
+    log('Jalur cetak: '+ch.uuid);
+    ['bText','bImg','bKick'].forEach(i=>$(i).disabled=false);
+  }catch(e){
+    log('Gagal: '+e.name+' – '+e.message);
+    if(e.name==='NotFoundError')st('Dibatalkan / printer tidak muncul','bad');
+    else st('Gagal menyambung','bad');
+  }
+};
+
+async function send(bytes){
+  const t0=performance.now();
+  const useNR=ch.properties.writeWithoutResponse;
+  for(let i=0;i<bytes.length;){
+    const part=bytes.slice(i,i+chunk);
+    try{
+      if(useNR&&ch.writeValueWithoutResponse)await ch.writeValueWithoutResponse(part);
+      else if(ch.writeValueWithResponse)await ch.writeValueWithResponse(part);
+      else await ch.writeValue(part);
+      i+=part.length;
+    }catch(e){
+      if(chunk>20){chunk=20;log('Ukuran paket diperkecil ke 20 byte');continue;}
+      throw e;
+    }
+  }
+  return Math.round(performance.now()-t0);
+}
+const enc=s=>new TextEncoder().encode(s);
+function cat(...a){const n=a.reduce((x,y)=>x+y.length,0);const o=new Uint8Array(n);let k=0;a.forEach(x=>{o.set(x,k);k+=x.length;});return o;}
+
+$('bText').onclick=async()=>{
+  try{
+    const ESC=0x1B,GS=0x1D;
+    const data=cat(new Uint8Array([ESC,0x40,ESC,0x61,1,ESC,0x45,1]),enc('J STORE HIJAB\n'),new Uint8Array([ESC,0x45,0]),
+      enc('Tes cetak langsung\ndari Chrome (tanpa RawBT)\n'),enc('--------------------------------\n'),
+      new Uint8Array([ESC,0x61,0]),enc('Hijab 25rb          1 x 25.000\n'),enc('TOTAL                Rp 25.000\n'),
+      new Uint8Array([ESC,0x64,4]));
+    const ms=await send(data);log('Teks terkirim: '+data.length+' byte dalam '+ms+' ms');
+  }catch(e){log('Gagal cetak teks: '+e.message);}
+};
+
+$('bKick').onclick=async()=>{
+  try{const ms=await send(new Uint8Array([0x1B,0x70,0x00,0x19,0xFA,0x1B,0x70,0x01,0x19,0xFA]));log('Perintah buka laci terkirim ('+ms+' ms)');}
+  catch(e){log('Gagal buka laci: '+e.message);}
+};
+
+// struk gambar 384px (seperti di aplikasi) untuk mengukur kecepatan
+function sampleCanvas(){
+  const W=384,H=700,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#000';c.textAlign='center';
+  c.lineWidth=4;c.beginPath();c.arc(W/2,70,55,0,7);c.stroke();c.font='700 22px monospace';c.fillText('J-STORE',W/2,78);
+  c.font='700 22px monospace';c.fillText('J STORE HIJAB',W/2,160);c.font='18px monospace';
+  ['Pasar Anyar','Gedung Blok F','Lantai Dasar No. 150','Kota Bogor'].forEach((s,i)=>c.fillText(s,W/2,190+i*24));
+  c.font='700 34px monospace';c.fillText('291126-099',W/2,330);
+  c.textAlign='left';c.font='20px monospace';c.fillText('Hijab 25rb',8,390);c.fillText('1 x 25.000',24,416);
+  c.textAlign='right';c.fillText('25.000',W-8,416);c.font='700 24px monospace';c.textAlign='left';c.fillText('TOTAL',8,480);c.textAlign='right';c.fillText('Rp 25.000',W-8,480);
+  c.textAlign='center';c.font='700 18px monospace';c.fillText('Terima kasih sudah berbelanja',W/2,560);c.fillText('Tes cetak gambar',W/2,590);
+  return cv;
+}
+function raster(cv){
+  const W=cv.width,H=cv.height,bw=W>>3,d=cv.getContext('2d').getImageData(0,0,W,H).data,out=[0x1B,0x40];
+  for(let y0=0;y0<H;y0+=200){const h=Math.min(200,H-y0);out.push(0x1D,0x76,0x30,0,bw&255,bw>>8,h&255,h>>8);
+    for(let y=y0;y<y0+h;y++)for(let bx=0;bx<bw;bx++){let b=0;for(let k=0;k<8;k++){const i=(y*W+bx*8+k)*4;if(d[i]<128)b|=0x80>>k;}out.push(b);}}
+  out.push(0x1B,0x64,4);return new Uint8Array(out);
+}
+$('bImg').onclick=async()=>{
+  try{const data=raster(sampleCanvas());log('Mengirim struk gambar '+data.length+' byte…');const ms=await send(data);log('Struk gambar terkirim dalam '+(ms/1000).toFixed(1)+' detik');}
+  catch(e){log('Gagal cetak gambar: '+e.message);}
+};
+</script>
+</body>
+</html>
