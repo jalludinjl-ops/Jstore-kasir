@@ -389,7 +389,7 @@ input{font-family:inherit;color:inherit;user-select:text;-webkit-user-select:tex
     <div class="cart">
       <div class="chd"><b>Pesanan</b><span class="chip" id="pcsChip">0 pcs</span></div>
       <div class="ls" id="cartList"></div>
-      <div class="cft" id="cartFoot"></div>
+      <div class="cft"><div id="cartFoot"></div><button class="paybtn off" id="payBtn" type="button"><span id="payIco"></span><span>Bayar</span></button></div>
     </div>
   </div>
 </section>
@@ -562,9 +562,14 @@ function addDays(ds,n){const [y,m,d]=ds.split('-').map(Number);const dt=new Date
 const dowOf=ds=>{const [y,m,d]=ds.split('-').map(Number);return new Date(Date.UTC(y,m-1,d)).getUTCDay();};
 const fmtShort=ds=>{const [y,m,d]=ds.split('-').map(Number);return `${d} ${BLN3[m-1]} ${y}`;};
 const fmtLong=ds=>{const [y,m,d]=ds.split('-').map(Number);return `${HARI[dowOf(ds)]}, ${d} ${BULAN[m-1]} ${y}`;};
+window.addEventListener('error',e=>{try{toast('Error: '+(e.message||'tidak diketahui'),6000);}catch(_){}});
+window.addEventListener('unhandledrejection',e=>{try{toast('Error: '+((e.reason&&e.reason.message)||e.reason),6000);}catch(_){}});
 let toastT;function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms||2200);}
 function busy(on,txt){$('busy').textContent=txt||'Memuat…';$('busy').classList.toggle('on',on);}
-function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));}
+let __needReload=false;   // setelah print ke RawBT, muat ulang halaman saat pindah ke Beranda/Input (sama efeknya dengan tutup-buka aplikasi)
+function go(v){
+  if(__needReload&&(v==='home'||v==='input')){try{sessionStorage.setItem('jstore_go',v);}catch(_){}location.reload();return;}
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 function openDate(inp){try{inp.showPicker();}catch(e){inp.focus();inp.click();}}
 
@@ -638,8 +643,8 @@ function render(){
   if(ed==='g')f+=editorHtml('g','Diskon keseluruhan',gdisc,T.g-T.id);
   if(T.id)f+=`<div class="srow dc"><span>Diskon item</span><b class="num">−Rp ${num(T.id)}</b></div>`;
   if(gdisc)f+=`<div class="srow dc"><span>Diskon keseluruhan</span><b class="num">−Rp ${num(gdisc)}</b></div>`;
-  f+=`<div class="ctot"><span>Total</span><b class="num">Rp ${num(T.t)}</b></div><button class="paybtn ${T.pcs?'':'off'}" id="payBtn">${I.cash}<span>Bayar</span></button>`;
-  $('cartFoot').innerHTML=f;$('payBtn').onclick=openPay;
+  f+=`<div class="ctot"><span>Total</span><b class="num">Rp ${num(T.t)}</b></div>`;
+  $('cartFoot').innerHTML=f;$('payBtn').classList.toggle('off',!T.pcs);
   const e=$('edin');if(e)e.focus();
 }
 function applyEdit(k){
@@ -681,6 +686,8 @@ $('plusBtn').onclick=()=>go('input');
 /* =================== POP-UP BAYAR =================== */
 let rcv=0;const cnt={};
 $('notes').innerHTML=PECAHAN.map(([v,c,s])=>`<div class="note" style="--nc:${c};--ns:${s}"><button class="add" data-a="${v}" aria-label="Tambah ${num(v)}"><small>Rp</small><b>${num(v/1000)}rb</b></button><button class="sub" data-s="${v}" aria-label="Kurangi ${num(v)}">−</button></div>`).join('');
+let __payT=0;
+function payTap(e){const n=Date.now();if(n-__payT<600)return;__payT=n;if(e&&e.cancelable)e.preventDefault();if($('payOv').classList.contains('on'))return;openPay();}
 function openPay(){
   const T=totals();
   if(!T.pcs){toast('Belum ada item yang dipilih');return;}
@@ -691,6 +698,7 @@ function openPay(){
   $('mCash').classList.add('act');$('mQris').classList.remove('act');$('cashBox').classList.remove('hidden');$('qrisBox').classList.add('hidden');
   renderCash();$('payOv').classList.add('on');
 }
+$('payIco').outerHTML=I.cash;$('payBtn').addEventListener('click',payTap);
 const closePay=()=>$('payOv').classList.remove('on');
 $('payClose').onclick=closePay;$('payOv').onclick=e=>{if(e.target.id==='payOv')closePay();};
 function renderCash(){
@@ -910,13 +918,19 @@ function canvasToEscPos(cv,kick){
   let bin='';for(let i=0;i<out.length;i+=8192)bin+=String.fromCharCode.apply(null,out.slice(i,i+8192));
   return btoa(bin);
 }
+let __printPending=false;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&__printPending){__printPending=false;try{window.stop();}catch(_){}}});
 const isAndroid=/Android/i.test(navigator.userAgent);
 async function printModel(L,kick){
   try{
     if(isAndroid){
       toast(kick?'Mencetak & membuka laci…':'Mengirim ke printer…');
-      const cv=await modelToCanvas(L);const b64=canvasToEscPos(cv,!!kick);window.__lastPrint='rawbt:base64,'+b64;
-      window.location.href='rawbt:base64,'+b64;     // RawBT: cetak langsung tanpa dialog
+      const cv=await modelToCanvas(L);const b64=canvasToEscPos(cv,!!kick);
+      const url='intent:base64,'+b64+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';
+      window.__lastPrint='rawbt:base64,'+b64;
+      const a=document.createElement('a');a.href=url;a.rel='noopener';a.style.display='none';document.body.appendChild(a);
+      a.click();setTimeout(()=>{a.remove();try{window.stop();}catch(_){}} ,1500);    // RawBT: cetak langsung; stop() agar halaman kasir tidak 'menggantung'
+      __printPending=true;__needReload=true;
       return;
     }
     $('printRc').innerHTML=modelHtml(L);window.__lastPrint='window.print';
@@ -1053,6 +1067,7 @@ $('cPrint').onclick=()=>{if(cModel)printModel(cModel,true);};
 $('mClosing').onclick=()=>{go('closing');loadClosing();};
 
 render();updSync();flush();
+try{const gv=sessionStorage.getItem('jstore_go');if(gv){sessionStorage.removeItem('jstore_go');go(gv);}}catch(_){}
 if(!API_URL)setTimeout(()=>toast('Mode demo · data tersimpan di perangkat ini'),700);
 </script>
 </body>
