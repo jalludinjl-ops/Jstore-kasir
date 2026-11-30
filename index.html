@@ -628,7 +628,8 @@ input{font-family:inherit;color:inherit;user-select:text;-webkit-user-select:tex
 const API_URL = 'https://script.google.com/macros/s/AKfycby5e6oGgO32AhTsyo3UBVMy2wyVLDyOuClQWTJTtSLAhBJimo07yKVOVGYg9sETq7A/exec';
 
 const TOKO = { nama:'J STORE HIJAB', alamat:['Pasar Anyar','Gedung Blok F','Lantai Dasar No. 150','Kota Bogor'], wa:'Whatsapp 085718042725' };
-const HIJAB = [[15,'#1D9E75'],[20,'#378ADD'],[25,'#7F77DD'],[30,'#D4537E'],[35,'#D85A30'],[40,'#BA7517'],[50,'#639922'],[55,'#E24B4A']];
+const HIJAB = [[15,'#1D9E75'],[20,'#378ADD'],[25,'#7F77DD'],[30,'#D4537E'],[35,'#D85A30'],[40,'#BA7517'],[45,'#E24B4A'],[50,'#639922']];
+const HIJAB_LAMA={55:'#A93A39'};   // harga yang sudah tidak dipakai, tetap berwarna di Laporan/Closing lama
 const LAIN  = [[5,'#06B6D4','#fff'],[10,'#F2C230','#3D2E00'],[15,'#B0279E','#fff']];
 const PECAHAN = [[100000,'#C8323C','#F7DADC'],[50000,'#1F5FAF','#D9E5F5'],[20000,'#23875A','#D8EEE3'],[10000,'#6E3F98','#E7DDF1'],[5000,'#9A6A35','#F1E4D3']];
 const TZ='Asia/Jakarta';
@@ -1245,7 +1246,7 @@ $('mRiwayat').onclick=()=>{rDate=todayStr();$('rQ').value='';$('rSearch').classL
 /* =================== AGREGASI (laporan & closing) =================== */
 function itemMeta(nama){
   const m=String(nama).match(/^(Hijab|Lainnya)\s+(\d+)rb$/);
-  if(m){const p=+m[2];if(m[1]==='Hijab'){const h=HIJAB.find(x=>x[0]===p);return{key:'H'+p,lb:p,col:h?h[1]:'#888',fg:'#fff',ord:p};}
+  if(m){const p=+m[2];if(m[1]==='Hijab'){const h=HIJAB.find(x=>x[0]===p);return{key:'H'+p,lb:p,col:h?h[1]:(HIJAB_LAMA[p]||'#888'),fg:'#fff',ord:p};}
     const l=LAIN.find(x=>x[0]===p);return{key:'L'+p,lb:p,col:l?l[1]:'#888',fg:l?l[2]:'#fff',ord:100+p};}
   return{key:'M',lb:'M',col:'#141413',fg:'#fff',ord:999,manual:true};
 }
