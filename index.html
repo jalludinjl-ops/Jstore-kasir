@@ -402,9 +402,9 @@ input{font-family:inherit;color:inherit;user-select:text;-webkit-user-select:tex
 .note .sub:before{content:'';width:calc(var(--c)*2.6);height:calc(var(--c)*.55);border-radius:99px;background:currentColor}
 .note .sub{font-size:0}
 .note .sub:active{background:#2b2b29}
-.pas{background:#141413}.pas small{color:#B4B2A9}
-.pas.on{background:#141413;box-shadow:inset 0 0 0 calc(var(--c)*.35) #7DD3A8}
-.pas.on small{color:#B4B2A9}
+.pas{background:#D33A2C}.pas small{color:#FCD9D3}
+.pas.on{background:#B02A1E;box-shadow:inset 0 0 0 calc(var(--c)*.35) #FFD3CC}
+.pas.on small{color:#FCD9D3}
 /* ===== menu beranda: blok warna ===== */
 .htile{border:0;background:var(--tc);color:#fff;width:calc(var(--c)*13.6);height:calc(var(--c)*12);border-radius:calc(var(--c)*2);gap:calc(var(--c)*.9)}
 .htile:active{background:var(--tc);filter:brightness(.9)}
@@ -427,6 +427,35 @@ input{font-family:inherit;color:inherit;user-select:text;-webkit-user-select:tex
 .hname2{margin-top:calc(var(--c)*.3);font-family:'Bitter',Georgia,serif;font-weight:800;font-size:calc(var(--c)*3.6);letter-spacing:.06em;color:var(--ink);line-height:1.1;background:rgba(232,231,227,.85);padding:0 calc(var(--c)*1.2);border-radius:calc(var(--c)*1)}
 .haddr{margin-top:calc(var(--c)*.6);font-family:'Bitter',Georgia,serif;font-weight:500;font-size:calc(var(--c)*1.45);letter-spacing:.04em;color:var(--mid);text-align:center;line-height:1.45;background:rgba(232,231,227,.85);padding:0 calc(var(--c)*1);border-radius:calc(var(--c)*.8)}
 .hmid .hplusw{margin-top:calc(var(--c)*3)}
+/* ===== pop-up angka ===== */
+#npOv{z-index:28}
+.npm{width:calc(var(--c)*46);padding:calc(var(--c)*2.4) calc(var(--c)*2.6) calc(var(--c)*2.2);align-items:stretch;text-align:left}
+.nph{display:flex;align-items:center;justify-content:space-between}
+.npt{display:flex;align-items:center;gap:calc(var(--c)*.8);font-size:calc(var(--c)*2);font-weight:800;color:var(--ink)}
+.npt.dc{color:#B5481E}.npt .icon{font-size:calc(var(--c)*2.6)}
+.npx{width:calc(var(--c)*4.4);height:calc(var(--c)*4.4);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#888780;font-size:calc(var(--c)*2.6)}
+.nps{font-size:calc(var(--c)*1.35);color:#9A988F;font-weight:600;margin-top:calc(var(--c)*.3)}
+.npq{display:flex;gap:calc(var(--c)*1);margin-top:calc(var(--c)*1.4)}
+.npq[hidden]{display:none}
+.npq button{flex:1;height:calc(var(--c)*6.4);border-radius:calc(var(--c)*1.4);background:#D85A30;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-size:calc(var(--c)*2.4);font-weight:800}
+.npq button small{font-size:calc(var(--c)*1.15);opacity:.85;font-weight:700}
+.npq button:active{filter:brightness(.9)}
+.npd{margin-top:calc(var(--c)*1.4);height:calc(var(--c)*7.4);border-radius:calc(var(--c)*1.4);background:#fff;border:2px solid var(--ink);display:flex;align-items:center;padding:0 calc(var(--c)*1.8)}
+.npd span{font-size:calc(var(--c)*1.8);color:#888780;font-weight:700}
+.npd b{margin-left:auto;font-size:calc(var(--c)*4);font-weight:800}
+.npd b.ph{color:#C9C7C0}
+.npe{min-height:calc(var(--c)*2);font-size:calc(var(--c)*1.35);font-weight:700;color:#B3261E;margin-top:calc(var(--c)*.5)}
+.npk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--c)*.9)}
+.npk button{height:calc(var(--c)*6.4);border-radius:calc(var(--c)*1.4);background:#fff;box-shadow:inset 0 0 0 1.5px #E4E2DC;font-size:calc(var(--c)*2.8);font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.npk button:active{background:#EFEDE8}.npk .z3{font-size:calc(var(--c)*2.2)}.npk .icon{font-size:calc(var(--c)*3)}
+.npb{display:flex;gap:calc(var(--c)*1);margin-top:calc(var(--c)*1.4)}
+.npb .cn{flex:1;height:calc(var(--c)*6.2);border-radius:calc(var(--c)*1.4);border:1.5px solid #D3D1C7;background:#fff;font-size:calc(var(--c)*1.9);font-weight:800;color:#5F5E5A}
+.npb .ok{flex:2;height:calc(var(--c)*6.2);border-radius:calc(var(--c)*1.4);background:var(--ink);color:#fff;font-size:calc(var(--c)*2);font-weight:800}
+.npdel{display:block;margin:calc(var(--c)*1.1) auto 0;font-size:calc(var(--c)*1.5);font-weight:800;color:#c4605a}
+.npdel[hidden]{display:none}
+.stp .qv{min-width:calc(var(--c)*4);text-align:center;font-size:calc(var(--c)*2);font-weight:800}
+.ep{white-space:nowrap;display:inline-flex;align-items:center;gap:calc(var(--c)*.5);background:transparent;padding:0;font:inherit;color:inherit}
+.ep .icon{font-size:calc(var(--c)*1.8);color:#888780}
 </style>
 </head>
 <body>
@@ -556,6 +585,18 @@ input{font-family:inherit;color:inherit;user-select:text;-webkit-user-select:tex
   </div>
   <div class="bkrow"><button class="bkb" data-go="home" aria-label="Kembali"><svg class="icon" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Kembali</span></button></div>
 </section>
+<div class="ov" id="npOv" role="dialog" aria-modal="true" aria-label="Isi nominal">
+  <div class="modal npm">
+    <div class="nph"><div id="npT" class="npt"></div><button class="npx" id="npX" aria-label="Tutup"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="nps" id="npS"></div>
+    <div class="npq" id="npQ"><button data-qv="5000"><small>Rp</small>5.000</button><button data-qv="10000"><small>Rp</small>10.000</button></div>
+    <div class="npd"><span>Rp</span><b class="num" id="npV">0</b></div>
+    <div class="npe" id="npE"></div>
+    <div class="npk" id="npKeys"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="000" class="z3">000</button><button data-k="0">0</button><button data-k="bs" aria-label="Hapus angka"><svg class="icon" viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7 6-7z"/><path d="M12 9l5 6M17 9l-5 6"/></svg></button></div>
+    <div class="npb"><button class="cn" id="npCancel">Batal</button><button class="ok" id="npOk">Pakai</button></div>
+    <button class="npdel" id="npDel" hidden>Hapus diskon</button>
+  </div>
+</div>
 <div class="ov" id="chgOv" role="dialog" aria-modal="true" aria-label="Kembalian">
   <div class="modal kmod">
     <div class="kl">KEMBALIAN</div>
@@ -682,7 +723,7 @@ function go(v){
   }catch(_){}
   showView(v);
 }
-function closeOverlays(){if($('chgOv')&&$('chgOv').classList.contains('on')){$('chgOv').classList.remove('on');return true;}let c=false;document.querySelectorAll('.ov.on').forEach(o=>{o.classList.remove('on');c=true;});return c;}
+function closeOverlays(){if($('npOv')&&$('npOv').classList.contains('on')){npClose();render();return true;}if($('chgOv')&&$('chgOv').classList.contains('on')){$('chgOv').classList.remove('on');return true;}let c=false;document.querySelectorAll('.ov.on').forEach(o=>{o.classList.remove('on');c=true;});return c;}
 try{history.replaceState({v:'guard'},'');history.pushState({v:'home'},'');}catch(_){}
 window.addEventListener('popstate',e=>{
   const st=e.state||{};
@@ -738,11 +779,24 @@ function makeKey(parent,it,label){
 HIJAB.forEach(([p,c])=>makeKey($('keysH'),{nama:'Hijab',p,harga:p*1000,col:c,fg:'#fff',q:0,disc:0},'Rp '+p+'.000'));
 LAIN.forEach(([p,c,f])=>makeKey($('keysL'),{nama:'Lainnya',p,harga:p*1000,col:c,fg:f,q:0,disc:0},'Rp '+p+'.000'));
 makeKey($('keysL'),{nama:'Manual',p:0,harga:0,col:'#141413',fg:'#fff',man:true,q:0,disc:0},'Harga bebas');
-const label=it=>it.man?'Manual':`${it.nama} ${it.p}rb`;
+items[items.length-1].w.querySelector('.key').onclick=()=>npOpen('free');
+const fmtP=p=>Number.isInteger(p)?String(p):String(+p.toFixed(3)).replace('.',',');
+const label=it=>it.man?'Manual':`${it.nama} ${fmtP(it.p)}rb`;
+const FREE_COL='#3A3936';
+/* tambah item harga bebas: nama mengikuti harga (22.000 -> Hijab 22rb); harga sama digabung */
+function addFree(v,qty){
+  qty=qty||1;
+  const ex=items.find(i=>!i.man&&i.nama==='Hijab'&&i.harga===v);
+  if(ex){setQ(ex,ex.q+qty);return ex;}
+  const it={nama:'Hijab',p:v/1000,harga:v,col:FREE_COL,fg:'#fff',dyn:true,q:qty,disc:0,w:null};
+  items.push(it);render();return it;
+}
+function pruneDyn(){for(let i=items.length-1;i>=0;i--)if(items[i].dyn&&!items[i].q){items.splice(i,1);}}
 function setQ(it,v){
   it.q=Math.max(0,Math.min(999,parseInt(v)||0));
   if(it.disc>it.q*it.harga)it.disc=0;
   if(!it.q&&ed===items.indexOf(it))ed=null;
+  if(it.dyn&&!it.q)pruneDyn();
   render();
 }
 function totals(){let pcs=0,g=0,id=0;items.forEach(i=>{if(!i.q)return;pcs+=i.q;g+=i.q*i.harga;id+=i.disc;});if(gdisc>g-id)gdisc=0;return{pcs,g,id,d:id+gdisc,t:g-id-gdisc};}
@@ -757,23 +811,21 @@ function editorHtml(k,lbl,val,max){
 function render(){
   const T=totals();let h='';
   items.forEach((i,ix)=>{
-    const on=i.q>0;i.w.classList.toggle('on',on);i.w.querySelector('.key').classList.toggle('on',on);i.w.querySelector('.pq').textContent=i.q;
+    const on=i.q>0;if(i.w){i.w.classList.toggle('on',on);i.w.querySelector('.key').classList.toggle('on',on);i.w.querySelector('.pq').textContent=i.q;}
     if(!on)return;const v=i.q*i.harga;
-    h+=`<div class="ci"><div class="r1"><div class="mini" style="background:${i.col};color:${i.fg}">${i.man?'M':i.p}</div><div class="a">${label(i)}</div><div class="v num">${i.man&&!i.harga?'Rp —':'Rp '+num(v)}</div></div>
-      <div class="r2"><div class="stp"><button data-i="${ix}" data-d="-1" aria-label="Kurangi">−</button><input data-qi="${ix}" inputmode="numeric" value="${i.q}" aria-label="Jumlah"><button data-i="${ix}" data-d="1" aria-label="Tambah">+</button></div>
-      ${i.man?`<span class="mp">@ Rp <input data-pi="${ix}" class="num" inputmode="numeric" placeholder="ketik harga" value="${i.harga?num(i.harga):''}"></span>`:`<span class="q num">@ ${num(i.harga)}</span>`}
+    h+=`<div class="ci"><div class="r1"><div class="mini" style="background:${i.col};color:${i.fg}">${i.man?'M':fmtP(i.p)}</div><div class="a">${label(i)}</div><div class="v num">${i.man&&!i.harga?'Rp —':'Rp '+num(v)}</div></div>
+      <div class="r2"><div class="stp"><button data-i="${ix}" data-d="-1" aria-label="Kurangi">−</button><span class="qv num">${i.q}</span><button data-i="${ix}" data-d="1" aria-label="Tambah">+</button></div>
+      ${i.dyn?`<button class="q num ep" data-ep="${ix}">@ ${num(i.harga)} ${I.manual}</button>`:`<span class="q num">@ ${num(i.harga)}</span>`}
       <div class="acts"><button class="pct ${ed===ix?'act':''}" data-pct="${ix}" aria-label="Diskon item" ${i.man&&!i.harga?'disabled':''}>${I.pen}<span>Diskon</span></button><button class="del" data-x="${ix}" aria-label="Hapus item">${I.x}</button></div></div>
-      ${i.disc?`<div class="dl"><span>${I.tag}Diskon item</span><span class="num">−Rp ${num(i.disc)}</span></div>`:''}${ed===ix?editorHtml(ix,'Diskon khusus item ini',i.disc,v):''}</div>`;
+      ${i.disc?`<div class="dl"><span>${I.tag}Diskon item</span><span class="num">−Rp ${num(i.disc)}</span></div>`:''}</div>`;
   });
   $('cartList').innerHTML=h||'<div class="empty">Ketuk tombol harga<br>untuk menambah pesanan</div>';
   $('pcsChip').textContent=T.pcs+' pcs';
   let f=`<div class="srow"><span>Subtotal</span><span style="display:flex;align-items:center;gap:calc(var(--c)*.8)"><b class="num">Rp ${num(T.g)}</b><button class="pct ${ed==='g'?'act':''}" data-pct="g" aria-label="Diskon keseluruhan" ${T.pcs?'':'disabled'}>${I.pen}<span>Diskon</span></button></span></div>`;
-  if(ed==='g')f+=editorHtml('g','Diskon keseluruhan',gdisc,T.g-T.id);
   if(T.id)f+=`<div class="srow dc"><span>Diskon item</span><b class="num">−Rp ${num(T.id)}</b></div>`;
   if(gdisc)f+=`<div class="srow dc"><span>Diskon keseluruhan</span><b class="num">−Rp ${num(gdisc)}</b></div>`;
   f+=`<div class="ctot"><span>Total</span><b class="num">Rp ${num(T.t)}</b></div>`;
   $('cartFoot').innerHTML=f;$('payBtn').classList.toggle('off',!T.pcs);
-  const e=$('edin');if(e)e.focus();
 }
 function applyEdit(k,fixed){
   const raw=parseInt((($('edin')||{}).value||'').replace(/\D/g,''))||0;const T=totals();
@@ -785,7 +837,8 @@ function applyEdit(k,fixed){
 }
 const kOf=s=>s==='g'?'g':+s;
 $('input').addEventListener('click',e=>{
-  const p=e.target.closest('[data-pct]');if(p){const k=kOf(p.dataset.pct);ed=ed===k?null:k;edMode='rp';edErr='';render();return;}
+  const p=e.target.closest('[data-pct]');if(p){if(p.disabled)return;const k=kOf(p.dataset.pct);npOpen('disc',k);return;}
+  const ep=e.target.closest('[data-ep]');if(ep){npOpen('price',+ep.dataset.ep);return;}
   const m=e.target.closest('[data-mode]');if(m){edMode=m.dataset.mode;edErr='';render();return;}
   const o=e.target.closest('[data-ok]');if(o){applyEdit(kOf(o.dataset.ok));return;}
   const q5=e.target.closest('[data-q5]');if(q5){applyEdit(kOf(q5.dataset.q5),5000);return;}
@@ -810,8 +863,58 @@ $('input').addEventListener('keydown',e=>{
   if(e.target.id==='edin'){const o=document.querySelector('[data-ok]');applyEdit(kOf(o.dataset.ok));}
   else if(e.target.tagName==='INPUT')e.target.blur();
 });
-function resetInput(){items.forEach(i=>{i.q=0;i.disc=0;if(i.man)i.harga=0;});gdisc=0;ed=null;edErr='';render();}
+function resetInput(){items.forEach(i=>{i.q=0;i.disc=0;if(i.man)i.harga=0;});pruneDyn();gdisc=0;ed=null;edErr='';npClose();render();}
 $('plusBtn').onclick=()=>go('input');
+
+/* =================== POP-UP ANGKA (diskon / harga bebas) — tanpa keyboard tablet =================== */
+let np={mode:null,k:null,buf:'',err:''};
+function npMax(){const T=totals();if(np.mode!=='disc')return 99999999;return np.k==='g'?T.g-T.id:items[np.k].q*items[np.k].harga;}
+function npOpen(mode,k){
+  np={mode,k,buf:'',err:''};
+  if(mode==='disc'){ed=k;const cur=k==='g'?gdisc:items[k].disc;if(cur)np.buf=String(cur);}
+  if(mode==='price')np.buf=String(items[k].harga);
+  npRender();$('npOv').classList.add('on');
+}
+function npClose(){if($('npOv'))$('npOv').classList.remove('on');if(np.mode==='disc')ed=null;np.mode=null;}
+function npRender(){
+  const m=np.mode,v=+np.buf||0;
+  let t,sub,ok;
+  if(m==='disc'){t=np.k==='g'?'Diskon keseluruhan':'Diskon · '+label(items[np.k]);sub='maks Rp '+num(npMax());ok='Pakai diskon';}
+  else if(m==='free'){t='Harga bebas';sub='Nama otomatis mengikuti harga, misal 22.000 → Hijab 22rb';ok='Tambah ke pesanan';}
+  else {t='Ubah harga · '+label(items[np.k]);sub='Nama ikut berubah sesuai harga baru';ok='Simpan harga';}
+  $('npT').innerHTML=(m==='free'?I.manual:I.pen)+'<span>'+t+'</span>';$('npT').className='npt '+(m==='disc'?'dc':'');
+  $('npS').textContent=sub;$('npQ').hidden=m!=='disc';
+  $('npV').textContent=np.buf?num(v):'0';$('npV').classList.toggle('ph',!np.buf);
+  $('npE').textContent=np.err;$('npOk').textContent=ok;
+  const cur=m==='disc'?(np.k==='g'?gdisc:items[np.k].disc):0;$('npDel').hidden=!(m==='disc'&&cur);
+}
+function npCommit(val){
+  const v=val!=null?val:(+np.buf||0);
+  if(np.mode==='disc'){
+    if(v>npMax()){np.err='Diskon tidak boleh lebih dari Rp '+num(npMax());npRender();return;}
+    if(np.k==='g')gdisc=v;else items[np.k].disc=v;npClose();render();return;
+  }
+  if(!v){np.err='Masukkan harga dulu';npRender();return;}
+  if(np.mode==='free'){npClose();addFree(v,1);return;}
+  if(np.mode==='price'){
+    const it=items[np.k];npClose();
+    if(v===it.harga){render();return;}
+    const other=items.find(i=>i!==it&&!i.man&&i.nama==='Hijab'&&i.harga===v);
+    if(other){const q=it.q;it.q=0;pruneDyn();setQ(other,other.q+q);return;}
+    it.harga=v;it.p=v/1000;if(it.disc>it.q*it.harga)it.disc=0;render();
+  }
+}
+$('npKeys').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset.k;np.err='';
+  if(d==='bs')np.buf=np.buf.slice(0,-1);
+  else if(np.buf.length<9){np.buf=(np.buf+d).replace(/^0+/,'').slice(0,9);}
+  npRender();
+});
+$('npQ').addEventListener('click',e=>{const b=e.target.closest('[data-qv]');if(b)npCommit(+b.dataset.qv);});
+$('npOk').onclick=()=>npCommit();
+$('npCancel').onclick=()=>{npClose();render();};
+$('npX').onclick=()=>{npClose();render();};
+$('npDel').onclick=()=>{if(np.k==='g')gdisc=0;else items[np.k].disc=0;npClose();render();};
 
 /* =================== POP-UP BAYAR =================== */
 let rcv=0;const cnt={};
@@ -1245,8 +1348,8 @@ $('mRiwayat').onclick=()=>{rDate=todayStr();$('rQ').value='';$('rSearch').classL
 
 /* =================== AGREGASI (laporan & closing) =================== */
 function itemMeta(nama){
-  const m=String(nama).match(/^(Hijab|Lainnya)\s+(\d+)rb$/);
-  if(m){const p=+m[2];if(m[1]==='Hijab'){const h=HIJAB.find(x=>x[0]===p);return{key:'H'+p,lb:p,col:h?h[1]:(HIJAB_LAMA[p]||'#888'),fg:'#fff',ord:p};}
+  const m=String(nama).match(/^(Hijab|Lainnya)\s+([\d.,]+)rb$/);
+  if(m){const p=+m[2].replace(',','.');if(m[1]==='Hijab'){const h=HIJAB.find(x=>x[0]===p);return{key:'H'+p,lb:fmtP(p),col:h?h[1]:(HIJAB_LAMA[p]||FREE_COL),fg:'#fff',ord:p};}
     const l=LAIN.find(x=>x[0]===p);return{key:'L'+p,lb:p,col:l?l[1]:'#888',fg:l?l[2]:'#fff',ord:100+p};}
   return{key:'M',lb:'M',col:'#141413',fg:'#fff',ord:999,manual:true};
 }
