@@ -485,6 +485,24 @@ input{font-family:inherit;color:inherit;user-select:text;-webkit-user-select:tex
 .toast:not(.on){transform:translateX(-50%) translateY(24px) scale(.96)}
 #paybtn.off,.paybtn.off{transition:opacity .25s}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ===== detail transaksi (Riwayat) ===== */
+.sheet.dtl{width:calc(var(--c)*52);text-align:left;padding:calc(var(--c)*2.2) calc(var(--c)*2.4);max-height:92vh;display:flex;flex-direction:column}
+.dtop{display:flex;justify-content:space-between;align-items:flex-start;gap:calc(var(--c)*1)}
+.dk{font-size:calc(var(--c)*2.4);font-weight:800}.dw{font-size:calc(var(--c)*1.4);color:#888780;font-weight:600;margin-top:calc(var(--c)*.2)}
+.dr2{display:flex;align-items:center;gap:calc(var(--c)*.8)}
+.dx{width:calc(var(--c)*4.2);height:calc(var(--c)*4.2);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#888780;font-size:calc(var(--c)*2.4)}
+.paperd{margin-top:calc(var(--c)*1.4);background:#fff;border-radius:calc(var(--c)*1);box-shadow:inset 0 0 0 1px #E4E2DC;padding:calc(var(--c)*1.6) calc(var(--c)*1.8);font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:calc(var(--c)*1.55);line-height:1.6;overflow-y:auto;min-height:0;flex:1}
+.paperd .dn{font-weight:700;margin-top:calc(var(--c)*.4)}
+.paperd .dr{display:flex;justify-content:space-between;gap:calc(var(--c)*1)}
+.paperd .m{color:#6B6A66}.paperd .dc{color:#B5481E}
+.paperd .tt{font-weight:700;font-size:calc(var(--c)*1.85)}
+.paperd .dh{border-top:1px dashed #B4B2A9;margin:calc(var(--c)*.8) 0}.paperd .dh.tk{border-top:1.5px solid var(--ink)}
+.dbtns{display:flex;gap:calc(var(--c)*1);margin-top:calc(var(--c)*1.4)}
+.dbtns .bt{flex:1;margin:0}.dbtns .bt.p{flex:1.5}
+.sheet.dtl .warn{margin-top:calc(var(--c)*1)}
+.dwrap{position:relative;display:inline-flex}
+.dov{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;font-size:16px;-webkit-appearance:none;appearance:none;border:0;padding:0;margin:0;background:transparent;color:transparent}
+.dov::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -602,9 +620,8 @@ input{font-family:inherit;color:inherit;user-select:text;-webkit-user-select:tex
   <div class="hcard">
     <div class="htop">
       <div class="dpk">
-        <button class="rb" id="rCalBtn" aria-label="Pilih tanggal"><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
+        <span class="dwrap"><button class="rb" id="rCalBtn" aria-label="Pilih tanggal" tabindex="-1"><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button><input type="date" class="dov" id="rDate" aria-label="Pilih tanggal"></span>
         <div class="lbl hidden" id="rDateLbl"></div>
-        <input type="date" class="dhid" id="rDate">
       </div>
       <div class="omz"><small>OMZET</small><b class="num" id="rOmzet">Rp 0</b></div>
       <div class="cnt2"><b class="num" id="rCount">0</b><span id="rCountL">transaksi</span></div>
@@ -644,8 +661,7 @@ input{font-family:inherit;color:inherit;user-select:text;-webkit-user-select:tex
     </div>
     <div class="pills" id="lPills">
       <button data-p="hari" class="on">Hari ini</button><button data-p="minggu">Minggu ini</button><button data-p="bulan">Bulan ini</button>
-      <button class="pc" data-p="tgl" aria-label="Pilih tanggal"><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
-      <input type="date" class="dhid" id="lDate">
+      <span class="dwrap"><button class="pc" data-p="tgl" aria-label="Pilih tanggal" tabindex="-1"><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button><input type="date" class="dov" id="lDate" aria-label="Pilih tanggal"></span>
     </div>
   </div>
   <div class="lbody">
@@ -1364,6 +1380,24 @@ function renderRiwayat(){
     :`<div class="tempty">${q?'Kode tidak ditemukan':'Belum ada transaksi'}</div>`;
   if(!q)stagger($('rList'),'.tr');
 }
+/* detail transaksi bergaya struk (Riwayat) */
+function detailHtml(t){
+  const del=t.status==='DIHAPUS',[y,m,d]=String(t.tanggal).split('-').map(Number),hr=HARI[new Date(y,m-1,d).getDay()];
+  const its=t.items||[],pcs=its.reduce((a,x)=>a+(+x.qty||0),0);
+  const R=(a,b,c)=>`<div class="dr ${c||''}"><span>${a}</span><span class="num">${b}</span></div>`;
+  let p=its.map(x=>`<div class="dn">${x.nama}</div>`+R('&nbsp;&nbsp;'+x.qty+' x '+num(x.harga),num(x.subtotal||x.qty*x.harga),'m')+(+x.diskon?R('&nbsp;&nbsp;Diskon item','-'+num(x.diskon),'dc'):'')).join('');
+  p+='<div class="dh"></div>'+R('Total item',pcs+' pcs')+R('Subtotal',num(t.subtotal));
+  if(+t.diskonItem)p+=R('Diskon item','-'+num(t.diskonItem),'dc');
+  if(+t.diskonTambahan)p+=R('Diskon tambahan','-'+num(t.diskonTambahan),'dc');
+  p+='<div class="dh tk"></div>'+R('TOTAL','Rp '+num(t.total),'tt')+'<div class="dh"></div>';
+  p+=R('Pembayaran',t.metode)+R('Dibayar',num(t.bayar||t.total))+R('Kembali',num(t.kembali||0));
+  const badge=del?`<span class="badge x">DIHAPUS${t.dihapusJam?' · '+t.dihapusJam:''}</span>`:`<span class="badge ${t.metode==='QRIS'?'q':'c'}">${t.metode} · LUNAS</span>`;
+  return `<div class="dtop"><div><div class="dk num" ${del?'style="color:var(--bad);text-decoration:line-through"':''}>#${t.kode}</div><div class="dw">${hr}, ${d} ${BLN3[m-1]} ${y} · ${String(t.jam).slice(0,5)} WIB</div></div>
+    <div class="dr2">${badge}<button class="dx" data-a="close" aria-label="Tutup">${I.x}</button></div></div>
+    ${del?'<div class="warn">Transaksi ini sudah dihapus dan tidak dihitung di omzet.</div>':''}
+    <div class="paperd">${p}</div>
+    <div class="dbtns"><button class="bt p" data-a="print">${I.print}Print struk</button>${del?'':`<button class="bt h" data-a="del">${I.trash}Hapus</button>`}</div>`;
+}
 function openSheet(step){
   const t=rRows[rCur],del=t.status==='DIHAPUS';
   let h=`<div class="k num">#${t.kode} · ${String(t.jam).slice(0,5)}</div><div class="v num" ${del?'style="color:var(--bad);text-decoration:line-through"':''}>Rp ${num(t.total)}</div>
@@ -1371,7 +1405,8 @@ function openSheet(step){
   if(del)h+=`<div class="warn">Transaksi ini sudah dihapus dan tidak dihitung di omzet.</div><button class="bt p" data-a="print">${I.print}Print struk</button><button class="bt n" data-a="close">Tutup</button>`;
   else if(step==='confirm')h+=`<div class="warn">Yakin hapus transaksi ini? Transaksi tetap tampil di daftar dengan tanda merah, tapi tidak dihitung di omzet.</div><button class="bt hy" data-a="yes">${I.trash}Ya, hapus</button><button class="bt n" data-a="close">Batal</button>`;
   else h+=`<button class="bt p" data-a="print">${I.print}Print struk</button><button class="bt h" data-a="del">${I.trash}Hapus transaksi</button><button class="bt n" data-a="close">Batal</button>`;
-  $('sheet').innerHTML=h;$('sheetOv').classList.add('on');
+  if(step!=='confirm')h=detailHtml(t);
+  $('sheet').innerHTML=h;$('sheet').classList.toggle('dtl',step!=='confirm');$('sheetOv').classList.add('on');
 }
 $('rList').onclick=e=>{const r=e.target.closest('.tr');if(!r)return;rCur=+r.dataset.i;openSheet();};
 $('sheetOv').onclick=async e=>{
@@ -1384,7 +1419,7 @@ $('sheetOv').onclick=async e=>{
 };
 $('rSearchBtn').onclick=()=>{const h=$('rSearch').classList.toggle('hidden');$('rSearchBtn').classList.toggle('dark',!h);if(!h)$('rQ').focus();else{$('rQ').value='';renderRiwayat();}};
 $('rQ').oninput=renderRiwayat;
-$('rCalBtn').onclick=()=>{$('rDate').value=rDate;openDate($('rDate'));};
+$('rDate').addEventListener('pointerdown',()=>{if(!$('rDate').value)$('rDate').value=rDate;});$('rDate').value=rDate||todayStr();
 $('rDate').onchange=()=>{if($('rDate').value){rDate=$('rDate').value;loadRiwayat();}};
 $('rDateLbl').onclick=()=>{rDate=todayStr();loadRiwayat();};
 $('mRiwayat').onclick=()=>{rDate=todayStr();$('rQ').value='';$('rSearch').classList.add('hidden');$('rSearchBtn').classList.remove('dark');go('riwayat');loadRiwayat();};
@@ -1423,8 +1458,9 @@ async function loadLaporan(){
   }catch(e){console.error(e);toast('Gagal memuat laporan. Cek internet.');}finally{busy(false);}
 }
 $('lPills').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;
-  if(b.dataset.p==='tgl'){$('lDate').value=lCustom||todayStr();openDate($('lDate'));return;}
+  if(b.dataset.p==='tgl')return;
   lP=b.dataset.p;document.querySelectorAll('#lPills [data-p]').forEach(x=>x.classList.toggle('on',x===b));loadLaporan();};
+$('lDate').addEventListener('pointerdown',()=>{$('lDate').value=lCustom||todayStr();});$('lDate').value=todayStr();
 $('lDate').onchange=()=>{if(!$('lDate').value)return;lCustom=$('lDate').value;lP='tgl';document.querySelectorAll('#lPills [data-p]').forEach(x=>x.classList.toggle('on',x.dataset.p==='tgl'));loadLaporan();};
 $('mLaporan').onclick=()=>{lP='hari';document.querySelectorAll('#lPills [data-p]').forEach(x=>x.classList.toggle('on',x.dataset.p==='hari'));go('laporan');loadLaporan();};
 
