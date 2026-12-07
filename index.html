@@ -110,7 +110,7 @@ input{font-family:inherit;color:inherit;user-select:text;-webkit-user-select:tex
 .pill button::after{content:"";position:absolute;inset:-6px}
 .pill span{font-size:calc(var(--c)*1.8);font-weight:800}
 .kw.on .klabel{display:none}.kw.on .pill{display:flex}
-.keys.sm .kw{width:calc(var(--c)*8.6)}
+.keys.sm{grid-template-columns:repeat(5,1fr)}.keys.sm .kw{width:calc(var(--c)*8.6)}
 .keys.sm .key{width:calc(var(--c)*7.8);height:calc(var(--c)*7.8)}
 .keys.sm .key b{font-size:calc(var(--c)*3.1)}
 .keys.sm .slot{height:calc(var(--c)*3.6)}
@@ -554,6 +554,39 @@ body.refreshing::before{opacity:1;animation:refr 1.1s linear infinite}
 .lpw:active,.lpd:active,.lpmon:active,.lmn:active{transform:scale(.94);transition-duration:.08s}
 #laporan .skel{margin:calc(var(--c)*.6) 0}
 @media (orientation:portrait){#laporan .lp{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);overflow-y:auto}#laporan .lpcal{min-height:calc(var(--c)*44)}#laporan .lpr{min-height:calc(var(--c)*60)}}
+/* ===== tombol obral ===== */
+.key.obk{background:#E24B4A;color:#fff;flex-direction:column;gap:calc(var(--c)*.2);box-shadow:0 calc(var(--c)*.5) 0 #A32D2D}
+.key.obk .icon{font-size:calc(var(--c)*2.8)}.key.obk small{font-size:calc(var(--c)*1.05);font-weight:800;letter-spacing:.08em;opacity:1}
+.klabel.obl{color:#A32D2D;font-weight:800}
+.ci .mini .icon{font-size:calc(var(--c)*1.6)}
+.lpit .dot .icon,.bar .dot .icon{font-size:calc(var(--c)*1.8)}
+/* ===== pop-up angka: gelap elegan (B), nominal di tengah ===== */
+#npOv .npm{background:#1C1C1A;color:#fff;border-radius:calc(var(--c)*3.2);width:calc(var(--c)*44);padding:calc(var(--c)*2.4) calc(var(--c)*2.4) calc(var(--c)*2.2);box-shadow:0 calc(var(--c)*2) calc(var(--c)*6) rgba(0,0,0,.35)}
+#npOv .npt{color:#fff;font-size:calc(var(--c)*1.8)}#npOv .npt.dc{color:#F0997B}#npOv .npt.ob{color:#F09595}
+#npOv .npx{color:#6B6A66}#npOv .nps{color:#7A7974;text-align:left}
+#npOv .npd{background:transparent;border:0;height:auto;flex-direction:column;justify-content:center;padding:calc(var(--c)*1.4) 0 calc(var(--c)*.4);margin-top:calc(var(--c)*.6)}
+#npOv .npd span{font-size:calc(var(--c)*1.25);letter-spacing:.24em;color:#6B6A66;font-weight:700}
+#npOv .npd b{margin:calc(var(--c)*.2) 0 0;font-size:calc(var(--c)*6.4);font-weight:700;letter-spacing:-.02em;color:#fff;line-height:1.05;text-align:center}
+#npOv .npd b.ph{color:#3F3E3A}
+#npOv .npe{text-align:center;color:#F09595;min-height:calc(var(--c)*2.2)}
+#npOv .npq{margin:0 0 calc(var(--c)*1.2)}
+#npOv .npq button{border-radius:999px;height:calc(var(--c)*5.4);background:transparent;box-shadow:inset 0 0 0 1.5px #D85A30;color:#F0997B;flex-direction:row;gap:calc(var(--c)*.5);font-size:calc(var(--c)*2)}
+#npOv .npq button small{font-size:calc(var(--c)*1.3);opacity:.8}
+#npOv .npq button:active{background:#D85A30;color:#fff}
+#npOv .npk{gap:calc(var(--c)*1);margin-top:calc(var(--c)*.4)}
+#npOv .npk button{height:calc(var(--c)*6.4);border-radius:999px;background:#2C2C2A;box-shadow:none;color:#fff;font-size:calc(var(--c)*2.6);font-weight:600}
+#npOv .npk button:active{background:#454542}
+#npOv .npk .z3,#npOv .npk [data-k="bs"]{color:#B4B2A9}
+#npOv .npb .cn{background:transparent;border:0;color:#888780;border-radius:999px}
+#npOv .npb .ok{border-radius:999px;background:#fff;color:#141413}
+#npOv[data-m="disc"] .npb .ok{background:#D85A30;color:#fff}
+#npOv[data-m="obral"] .npb .ok{background:#E24B4A;color:#fff}
+#npOv .npdel{color:#F09595}
+#npOv[data-m="disc"] .npk button{height:calc(var(--c)*5.4)}
+#npOv[data-m="disc"] .npd b{font-size:calc(var(--c)*5.4)}
+#npOv[data-m="disc"] .npd{padding-top:calc(var(--c)*.6)}
+#npOv[data-m="disc"] .npq button{height:calc(var(--c)*4.8)}
+#npOv .npm{max-height:96vh}
 </style>
 </head>
 <body>
@@ -686,9 +719,9 @@ body.refreshing::before{opacity:1;animation:refr 1.1s linear infinite}
   <div class="modal npm">
     <div class="nph"><div id="npT" class="npt"></div><button class="npx" id="npX" aria-label="Tutup"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="nps" id="npS"></div>
-    <div class="npq" id="npQ"><button data-qv="5000"><small>Rp</small>5.000</button><button data-qv="10000"><small>Rp</small>10.000</button></div>
-    <div class="npd"><span>Rp</span><b class="num" id="npV">0</b></div>
+    <div class="npd"><span>RUPIAH</span><b class="num" id="npV">0</b></div>
     <div class="npe" id="npE"></div>
+    <div class="npq" id="npQ"><button data-qv="5000"><small>Rp</small>5.000</button><button data-qv="10000"><small>Rp</small>10.000</button></div>
     <div class="npk" id="npKeys"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="000" class="z3">000</button><button data-k="0">0</button><button data-k="bs" aria-label="Hapus angka"><svg class="icon" viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7 6-7z"/><path d="M12 9l5 6M17 9l-5 6"/></svg></button></div>
     <div class="npb"><button class="cn" id="npCancel">Batal</button><button class="ok" id="npOk">Pakai</button></div>
     <button class="npdel" id="npDel" hidden>Hapus diskon</button>
@@ -886,17 +919,20 @@ function makeKey(parent,it,label){
 }
 HIJAB.forEach(([p,c])=>makeKey($('keysH'),{nama:'Hijab',p,harga:p*1000,col:c,fg:'#fff',q:0,disc:0},'Rp '+p+'.000'));
 LAIN.forEach(([p,c,f])=>makeKey($('keysL'),{nama:'Lainnya',p,harga:p*1000,col:c,fg:f,q:0,disc:0},'Rp '+p+'.000'));
+(function(){const w=document.createElement('div');w.className='kw';
+  w.innerHTML=`<button class="key obk" aria-label="Tambah obral">${I.tag}<small>OBRAL</small></button><div class="slot"><span class="klabel obl">Obral</span></div>`;
+  w.querySelector('.key').onclick=()=>npOpen('obral');$('keysL').appendChild(w);})();
 makeKey($('keysL'),{nama:'Manual',p:0,harga:0,col:'#141413',fg:'#fff',man:true,q:0,disc:0},'Harga bebas');
 items[items.length-1].w.querySelector('.key').onclick=()=>npOpen('free');
 const fmtP=p=>Number.isInteger(p)?String(p):String(+p.toFixed(3)).replace('.',',');
 const label=it=>it.man?'Manual':`${it.nama} ${fmtP(it.p)}rb`;
 const FREE_COL='#3A3936';
 /* tambah item harga bebas: nama mengikuti harga (22.000 -> Hijab 22rb); harga sama digabung */
-function addFree(v,qty){
-  qty=qty||1;
-  const ex=items.find(i=>!i.man&&i.nama==='Hijab'&&i.harga===v);
+function addFree(v,qty,nama){
+  qty=qty||1;nama=nama||'Hijab';
+  const ex=items.find(i=>!i.man&&i.nama===nama&&i.harga===v&&(nama!=='Hijab'||!i.obr));
   if(ex){setQ(ex,ex.q+qty);return ex;}
-  const it={nama:'Hijab',p:v/1000,harga:v,col:FREE_COL,fg:'#fff',dyn:true,q:qty,disc:0,w:null};
+  const it={nama,p:v/1000,harga:v,col:nama==='Obral'?'#E24B4A':FREE_COL,fg:'#fff',dyn:true,obr:nama==='Obral',q:qty,disc:0,w:null};
   items.push(it);render();return it;
 }
 function pruneDyn(){for(let i=items.length-1;i>=0;i--)if(items[i].dyn&&!items[i].q){items.splice(i,1);}}
@@ -925,7 +961,7 @@ function render(){
     const on=i.q>0;if(i.w){i.w.classList.toggle('on',on);i.w.querySelector('.key').classList.toggle('on',on);i.w.querySelector('.pq').textContent=i.q;}
     if(!on){__seen.delete(i);return;}const v=i.q*i.harga;
     const pq=__seen.get(i);if(pq===undefined)newRows.push(ix);else if(pq!==i.q)popRows.push(ix);__seen.set(i,i.q);
-    h+=`<div class="ci" data-ci="${ix}"><div class="r1"><div class="mini" style="background:${i.col};color:${i.fg}">${i.man?'M':fmtP(i.p)}</div><div class="a">${label(i)}</div><div class="v num">${i.man&&!i.harga?'Rp —':'Rp '+num(v)}</div></div>
+    h+=`<div class="ci" data-ci="${ix}"><div class="r1"><div class="mini" style="background:${i.col};color:${i.fg}">${i.man?'M':i.obr?I.tag:fmtP(i.p)}</div><div class="a">${label(i)}</div><div class="v num">${i.man&&!i.harga?'Rp —':'Rp '+num(v)}</div></div>
       <div class="r2"><div class="stp"><button data-i="${ix}" data-d="-1" aria-label="Kurangi">−</button><span class="qv num">${i.q}</span><button data-i="${ix}" data-d="1" aria-label="Tambah">+</button></div>
       ${i.dyn?`<button class="q num ep" data-ep="${ix}">@ ${num(i.harga)} ${I.manual}</button>`:`<span class="q num">@ ${num(i.harga)}</span>`}
       <div class="acts"><button class="pct ${ed===ix?'act':''}" data-pct="${ix}" aria-label="Diskon item" ${i.man&&!i.harga?'disabled':''}>${I.pen}<span>Diskon</span></button><button class="del" data-x="${ix}" aria-label="Hapus item">${I.x}</button></div></div>
@@ -996,8 +1032,9 @@ function npRender(){
   let t,sub,ok;
   if(m==='disc'){t=np.k==='g'?'Diskon keseluruhan':'Diskon · '+label(items[np.k]);sub='maks Rp '+num(npMax());ok='Pakai diskon';}
   else if(m==='free'){t='Harga bebas';sub='Nama otomatis mengikuti harga, misal 22.000 → Hijab 22rb';ok='Tambah ke pesanan';}
+  else if(m==='obral'){t='Harga obral';sub='Tercatat terpisah sebagai Obral di laporan';ok='Tambah obral';}
   else {t='Ubah harga · '+label(items[np.k]);sub='Nama ikut berubah sesuai harga baru';ok='Simpan harga';}
-  $('npT').innerHTML=(m==='free'?I.manual:I.pen)+'<span>'+t+'</span>';$('npT').className='npt '+(m==='disc'?'dc':'');
+  $('npT').innerHTML=(m==='free'?I.manual:m==='obral'?I.tag:I.pen)+'<span>'+t+'</span>';$('npT').className='npt '+(m==='disc'?'dc':m==='obral'?'ob':'');$('npOv').dataset.m=m==='price'&&items[np.k]&&items[np.k].obr?'obral':m;
   $('npS').textContent=sub;$('npQ').hidden=m!=='disc';
   $('npV').textContent=np.buf?num(v):'0';$('npV').classList.toggle('ph',!np.buf);
   $('npE').textContent=np.err;$('npOk').textContent=ok;
@@ -1011,10 +1048,11 @@ function npCommit(val){
   }
   if(!v){np.err='Masukkan harga dulu';npRender();return;}
   if(np.mode==='free'){npClose();addFree(v,1);return;}
+  if(np.mode==='obral'){npClose();addFree(v,1,'Obral');return;}
   if(np.mode==='price'){
     const it=items[np.k];npClose();
     if(v===it.harga){render();return;}
-    const other=items.find(i=>i!==it&&!i.man&&i.nama==='Hijab'&&i.harga===v);
+    const other=items.find(i=>i!==it&&!i.man&&i.nama===it.nama&&i.harga===v);
     if(other){const q=it.q;it.q=0;pruneDyn();setQ(other,other.q+q);return;}
     it.harga=v;it.p=v/1000;if(it.disc>it.q*it.harga)it.disc=0;render();
   }
@@ -1500,6 +1538,7 @@ $('mRiwayat').onclick=()=>{rDate=todayStr();$('rQ').value='';$('rSearch').classL
 
 /* =================== AGREGASI (laporan & closing) =================== */
 function itemMeta(nama){
+  if(/^Obral\b/.test(String(nama)))return{key:'OBRAL',lb:I.tag,col:'#E24B4A',fg:'#fff',ord:500,flat:true,nm:'Obral'};
   const m=String(nama).match(/^(Hijab|Lainnya)\s+([\d.,]+)rb$/);
   if(m){const p=+m[2].replace(',','.');if(m[1]==='Hijab'){const h=HIJAB.find(x=>x[0]===p);return{key:'H'+p,lb:fmtP(p),col:h?h[1]:(HIJAB_LAMA[p]||FREE_COL),fg:'#fff',ord:p};}
     const l=LAIN.find(x=>x[0]===p);return{key:'L'+p,lb:p,col:l?l[1]:'#888',fg:l?l[2]:'#fff',ord:100+p};}
@@ -1508,7 +1547,7 @@ function itemMeta(nama){
 function aggregate(list){
   const act=list.filter(t=>t.status!=='DIHAPUS');const g={};let pcs=0,sub=0,disc=0,tot=0,cash=0,qris=0;
   act.forEach(t=>{sub+=+t.subtotal;disc+=+t.diskon;tot+=+t.total;if(t.metode==='QRIS')qris+=+t.total;else cash+=+t.total;
-    (t.items||[]).forEach(i=>{const m=itemMeta(i.nama);const k=m.key;g[k]=g[k]||Object.assign({nama:m.manual?'Manual':i.nama,harga:m.manual?null:+i.harga,q:0,v:0,vn:0},m);
+    (t.items||[]).forEach(i=>{const m=itemMeta(i.nama);const k=m.key;g[k]=g[k]||Object.assign({nama:m.nm||(m.manual?'Manual':i.nama),harga:(m.manual||m.flat)?null:+i.harga,q:0,v:0,vn:0},m);
       g[k].q+=+i.qty;g[k].v+=+i.subtotal;g[k].vn+=(+i.subtotal)-(+i.diskon||0);pcs+=+i.qty;});});
   return{act,deleted:list.length-act.length,pcs,sub,disc,tot,cash,qris,groups:Object.values(g)};
 }
@@ -1567,8 +1606,8 @@ function closingModel(A,ds,jam){
   const [y,m,d]=ds.split('-');
   const L=[TX(TOKO.nama,{a:'c',b:1,z:'l'}),TX('CLOSING HARIAN',{a:'c',b:1}),{t:'hr'},LR('Tanggal',`${d}/${m}/${y}`),LR('Jam tutup',jam),LR('Transaksi',String(A.act.length)),{t:'hr'}];
   A.groups.sort((a,b)=>a.ord-b.ord).forEach(g=>{
-    L.push(TX(g.manual?'Manual':`${g.key[0]==='H'?'Hijab':'Lainnya'} Rp ${num(g.harga)}`,{b:1}));
-    if(!g.manual)L.push(LR('Harga','Rp '+num(g.harga),{ind:1}));
+    L.push(TX(g.manual?'Manual':g.flat?'Obral':`${g.key[0]==='H'?'Hijab':'Lainnya'} Rp ${num(g.harga)}`,{b:1}));
+    if(!g.manual&&!g.flat)L.push(LR('Harga','Rp '+num(g.harga),{ind:1}));
     L.push(LR('Qty',String(g.q),{ind:1}),LR('Total','Rp '+num(g.v),{ind:1,b:1}),{t:'sp'});
   });
   if(!A.groups.length)L.push(TX('Belum ada penjualan',{a:'c'}));
