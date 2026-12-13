@@ -311,6 +311,13 @@ input{font-family:inherit;color:inherit;user-select:text;-webkit-user-select:tex
 .chi{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--c)*1);padding:calc(var(--c)*1.1) 0;border-top:1px solid #F0EEE9;text-align:left}
 .chi small{color:#8A8984;font-size:calc(var(--c)*1.45);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chi b{font-size:calc(var(--c)*2.2);font-weight:800;white-space:nowrap}
 .chempty{color:#8A8984;font-size:calc(var(--c)*1.4);padding:calc(var(--c)*1.4) 0;text-align:center}
+#closing .hd{flex-wrap:nowrap}
+.cdate{display:flex;align-items:center;gap:calc(var(--c)*.8);flex-shrink:0}
+.cdar{width:calc(var(--c)*5);height:calc(var(--c)*5);border-radius:50%;border:1.5px solid #C9C7C1;background:#F4F3EF;color:var(--ink);display:flex;align-items:center;justify-content:center;transition:transform .3s var(--spring),opacity .2s}
+.cdar .icon{font-size:calc(var(--c)*2.3)}.cdar:active{transform:scale(.9)}.cdar:disabled{opacity:.3}
+.cdpill{display:flex;align-items:center;gap:calc(var(--c)*.9);height:calc(var(--c)*5);padding:0 calc(var(--c)*1.9);border-radius:99px;background:var(--ink);color:#fff;font-weight:800;font-size:calc(var(--c)*1.6);white-space:nowrap}
+.cdpill .icon{font-size:calc(var(--c)*2.2)}
+.cdtd{white-space:nowrap;height:calc(var(--c)*5);padding:0 calc(var(--c)*1.7);border-radius:99px;border:1.5px solid #D85A30;color:#D85A30;background:#FDF1EA;font-weight:800;font-size:calc(var(--c)*1.4);animation:pillIn .3s var(--spring)}
 .badge.e{background:#FAEEDA;color:#854F0B}
 .dbtns.d3 .bt.p{flex:1.2}
 .bt.ed{background:#FAEEDA;color:#854F0B;border:2px solid #EF9F27}
@@ -881,12 +888,18 @@ body.refreshing::before{opacity:1;animation:refr 1.1s linear infinite}
 <section class="view" id="closing">
   <div class="hd">
     <div class="hl">
-      <div><div class="tt"><svg class="icon" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M3 21h18M5 21V10M19 21V10"/><path d="M4 10l1.5-6h13L20 10a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0"/><path d="M10 21v-5h4v5"/></svg>Closing hari ini</div><div class="st" id="cSub">-</div></div>
+      <div><div class="tt"><svg class="icon" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M3 21h18M5 21V10M19 21V10"/><path d="M4 10l1.5-6h13L20 10a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0"/><path d="M10 21v-5h4v5"/></svg><span id="cTitle">Closing hari ini</span></div><div class="st" id="cSub">-</div></div>
+    </div>
+    <div class="cdate">
+      <button class="cdtd" id="cToday" hidden>Hari ini</button>
+      <button class="cdar" id="cPrev" aria-label="Hari sebelumnya"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <span class="dwrap"><button class="cdpill" id="cDateBtn" tabindex="-1"><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span id="cDateLbl">-</span></button><input type="date" class="dov" id="cDate" aria-label="Pilih tanggal closing"></span>
+      <button class="cdar" id="cNext" aria-label="Hari berikutnya"><svg class="icon" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
   </div>
   <div class="cbody">
     <div class="ccard">
-      <div class="cih"><svg class="icon" viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>TERJUAL HARI INI</div>
+      <div class="cih"><svg class="icon" viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span id="cItemsL">TERJUAL HARI INI</span></div>
       <div class="citems" id="cItems"></div>
       <div class="csum">
         <div class="kc" style="--kb:#ECEAE4;--kcol:#5F5E5A;--kt:#5F5E5A"><span class="ic"><svg class="icon" viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><div><small>Subtotal</small><b class="num" id="cSubtotal">Rp 0</b></div></div>
@@ -1882,9 +1895,9 @@ $('mLaporan').onclick=()=>{lMon=todayStr().slice(0,7);lSel={t:'day',d:todayStr()
 
 /* =================== CLOSING =================== */
 let cModel=null;
-function closingModel(A,ds,jam){
+function closingModel(A,ds,jam,past){
   const [y,m,d]=ds.split('-');
-  const L=[TX(TOKO.nama,{a:'c',b:1,z:'l'}),TX('CLOSING HARIAN',{a:'c',b:1}),{t:'hr'},LR('Tanggal',`${d}/${m}/${y}`),LR('Jam tutup',jam),LR('Transaksi',String(A.act.length)),{t:'hr'}];
+  const L=[TX(TOKO.nama,{a:'c',b:1,z:'l'}),TX('CLOSING HARIAN',{a:'c',b:1}),{t:'hr'},LR('Tanggal',`${d}/${m}/${y}`),LR(past?'Trx terakhir':'Jam tutup',jam),LR('Transaksi',String(A.act.length)),{t:'hr'}];
   A.groups.sort((a,b)=>a.ord-b.ord).forEach(g=>{
     L.push(TX(g.manual?'Manual':g.flat?'Obral':`${g.key[0]==='H'?'Hijab':'Lainnya'} Rp ${num(g.harga)}`,{b:1}));
     if(!g.manual&&!g.flat)L.push(LR('Harga','Rp '+num(g.harga),{ind:1}));
@@ -1898,25 +1911,38 @@ function closingModel(A,ds,jam){
   if(A.deleted)L.push({t:'hr'},TX(`${A.deleted} transaksi dihapus`,{a:'c'}),TX('tidak termasuk perhitungan',{a:'c'}));
   return L;
 }
+let cDay=null;   // tanggal closing yang dilihat (null = hari ini)
+function cDateUI(){const t=todayStr(),ds=cDay||t,isT=ds===t,[y,m,d]=ds.split('-').map(Number);
+  $('cDateLbl').textContent=`${HARI[new Date(y,m-1,d).getDay()]}, ${d} ${BLN3[m-1]} ${y}`;
+  $('cDate').value=ds;$('cDate').max=t;$('cToday').hidden=isT;$('cNext').disabled=isT;
+  $('cTitle').textContent=isT?'Closing hari ini':'Closing';$('cItemsL').textContent=isT?'TERJUAL HARI INI':`TERJUAL ${d} ${BLN3[m-1].toUpperCase()}`;}
+function cSet(ds){const t=todayStr();if(!ds)return;if(ds>t)ds=t;cDay=ds===t?null:ds;loadClosing();}
+$('cPrev').onclick=()=>cSet(addDays(cDay||todayStr(),-1));
+$('cNext').onclick=()=>cSet(addDays(cDay||todayStr(),1));
+$('cToday').onclick=()=>cSet(todayStr());
+$('cDate').onchange=e=>cSet(e.target.value);
 async function loadClosing(){
-  const ds=todayStr(),w=nowWIB(),jam=pad(w.h)+':'+pad(w.min);
+  const t=todayStr(),ds=cDay||t,isT=ds===t,w=nowWIB();cDateUI();
   await swr('c',ds,ds,(list,skel)=>{
     if(skel){$('cItems').innerHTML=SKEL(4);return;}
+    if((cDay||todayStr())!==ds)return;   // tanggal sudah diganti lagi
     const A=aggregate(list);
-    $('cSub').textContent=`${fmtLong(ds)} · tutup ${jam} WIB · ${A.act.length} transaksi`;
+    const last=A.act.map(x=>String(x.jam||'').slice(0,5)).filter(Boolean).sort().pop()||'-';
+    const jam=isT?pad(w.h)+':'+pad(w.min):last;
+    $('cSub').textContent=isT?`${fmtLong(ds)} · tutup ${jam} WIB · ${A.act.length} transaksi`:`${fmtLong(ds)}${last!=='-'?' · transaksi terakhir '+last+' WIB':''} · ${A.act.length} transaksi`;
     const gs=A.groups.slice().sort((a,b)=>a.ord-b.ord);
     $('cItems').innerHTML=gs.length?gs.map(g=>`<div class="cir" style="background:${g.manual?'#EFEDE8':g.col+'22'}"><span class="bd" style="background:${g.col};color:${g.fg}">${g.lb}</span>
       <div class="in">${g.nama}<small>×${g.q} pcs</small></div><span class="iv num">Rp ${num(g.v)}</span></div>`).join('')
-      :'<div class="tempty" style="grid-column:1/-1">Belum ada penjualan hari ini</div>';
+      :`<div class="tempty" style="grid-column:1/-1">${isT?'Belum ada penjualan hari ini':'Tidak ada penjualan di tanggal ini'}</div>`;
     $('cSubtotal').textContent='Rp '+num(A.sub);$('cDisc').textContent='-Rp '+num(A.disc);$('cTotal').textContent='Rp '+num(A.tot);
     $('cCash').textContent='Rp '+num(A.cash);$('cQris').textContent='Rp '+num(A.qris);
     $('cTotL').textContent=A.hasOb?'OMZET (TANPA OBRAL)':'TOTAL';$('cOb').hidden=!A.hasOb;$('cMsk').hidden=!A.hasOb;
     if(A.hasOb){$('cObV').textContent='Rp '+num(A.ob.v);$('cObQ').textContent='×'+A.ob.q+' pcs · terpisah dari omzet';$('cMasuk').textContent='Rp '+num(A.masuk);}
-    cModel=closingModel(A,ds,jam);$('cRcpt').innerHTML=modelHtml(cModel);prepPrint('closing',cModel,true);
+    cModel=closingModel(A,ds,jam,!isT);$('cRcpt').innerHTML=modelHtml(cModel);prepPrint('closing',cModel,true);
   });
 }
 $('cPrint').onclick=()=>{if(cModel)printModel(cModel,true,'closing');};
-$('mClosing').onclick=()=>{go('closing');loadClosing();};
+$('mClosing').onclick=()=>{cDay=null;go('closing');loadClosing();};
 
 render();updSync();flush();
 function warmCache(){if(!API_URL||!navigator.onLine)return;const t=todayStr(),m1=t.slice(0,8)+'01',w7=addDays(t,-7);fetchRange(w7<m1?w7:m1,t,true).catch(()=>{});}
