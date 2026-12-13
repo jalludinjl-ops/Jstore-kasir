@@ -318,6 +318,35 @@ input{font-family:inherit;color:inherit;user-select:text;-webkit-user-select:tex
 .cdpill{display:flex;align-items:center;gap:calc(var(--c)*.9);height:calc(var(--c)*5);padding:0 calc(var(--c)*1.9);border-radius:99px;background:var(--ink);color:#fff;font-weight:800;font-size:calc(var(--c)*1.6);white-space:nowrap}
 .cdpill .icon{font-size:calc(var(--c)*2.2)}
 .cdtd{white-space:nowrap;height:calc(var(--c)*5);padding:0 calc(var(--c)*1.7);border-radius:99px;border:1.5px solid #D85A30;color:#D85A30;background:#FDF1EA;font-weight:800;font-size:calc(var(--c)*1.4);animation:pillIn .3s var(--spring)}
+.kc.kf{width:100%;text-align:left;font:inherit;color:inherit;border:2.5px solid transparent;transition:border-color .2s,transform .35s var(--spring),box-shadow .2s}
+.kc.kf:active{transform:scale(.97)}
+.kc.kf>div{flex:1;min-width:0}
+.kc.kf.on{border-color:var(--kcol);box-shadow:0 0 0 1px var(--kcol)}
+.kcn{display:flex;align-items:center;gap:2px;flex-shrink:0;font-size:calc(var(--c)*1.15);font-weight:800;color:var(--kt);white-space:nowrap;opacity:.85}
+.kcn .icon{font-size:calc(var(--c)*1.6)}
+.clst{display:flex;flex-direction:column;min-height:100%;animation:mdIn .35s var(--out)}
+.clh{display:flex;align-items:center;gap:calc(var(--c)*1);padding-bottom:calc(var(--c)*1);border-bottom:1.5px solid var(--ink)}
+.clb{display:flex;align-items:center;gap:2px;padding:calc(var(--c)*.5) calc(var(--c)*1.1) calc(var(--c)*.5) calc(var(--c)*.6);border-radius:99px;background:#F1F0EC;font-weight:800;font-size:calc(var(--c)*1.25);color:var(--ink);flex-shrink:0}
+.clb .icon{font-size:calc(var(--c)*1.7)}
+.clt{flex:1;min-width:0;text-align:right}.clt b{display:block;font-size:calc(var(--c)*1.55);font-weight:800;color:var(--cl,var(--ink))}.clt small{font-size:calc(var(--c)*1.1);font-weight:700;color:var(--mid)}
+.clrows{flex:1}
+.clr{border-bottom:1px dashed #DDDAD3}
+.clr>button{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:calc(var(--c)*.4) calc(var(--c)*1);align-items:start;padding:calc(var(--c)*1) calc(var(--c)*.2);text-align:left;font:inherit;color:inherit}
+.clr .tm{font-size:calc(var(--c)*1.25);font-weight:800;color:var(--ink);padding-top:2px}
+.clr .md{min-width:0}.clr .md b{display:block;font-size:calc(var(--c)*1.25);font-weight:800;white-space:nowrap}
+.clr .md small{display:block;font-size:calc(var(--c)*1.1);color:var(--mid);font-weight:600;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clr .pm{display:inline-block;vertical-align:1px;margin-right:2px;font-size:calc(var(--c)*.85);font-weight:800;letter-spacing:.05em;border-radius:99px;padding:1px calc(var(--c)*.6)}
+.pm.c{background:#E6F1E9;color:#1E6B42}.pm.q{background:#E7EEF9;color:#1F4C8F}.pm.s{background:#F4EEFB;color:#5B2A91}
+.clr .am{text-align:right;white-space:nowrap}.clr .am b{display:block;font-size:calc(var(--c)*1.4);font-weight:800}
+.clr .am small{display:block;font-size:calc(var(--c)*1);font-weight:700;color:var(--mid)}.clr .am .dc{color:#D85A30}
+.clr.open>button{background:#F7F6F2;border-radius:calc(var(--c)*.8)}
+.cld{display:none;margin:0 0 calc(var(--c)*1);padding:calc(var(--c)*.9) calc(var(--c)*1.1);background:#F7F6F2;border-radius:calc(var(--c)*.8);font-size:calc(var(--c)*1.15);animation:mdIn .25s var(--out)}
+.clr.open .cld{display:block}
+.cld div{display:flex;justify-content:space-between;gap:calc(var(--c)*1);padding:1px 0}.cld .it{color:var(--ink);font-weight:600}.cld .dcl{color:#D85A30}
+.cld .sep{border-top:1px dashed #ccc;margin:calc(var(--c)*.5) 0}.cld .ctl{font-weight:800}
+.clft{display:flex;justify-content:space-between;align-items:baseline;padding-top:calc(var(--c)*1.1);margin-top:calc(var(--c)*.6);border-top:1.5px solid var(--ink);font-weight:800;font-size:calc(var(--c)*1.3)}
+.clft b{font-size:calc(var(--c)*1.9);color:var(--cl,var(--ink))}
+.clemp{text-align:center;color:var(--mid);font-size:calc(var(--c)*1.3);padding:calc(var(--c)*5) calc(var(--c)*1)}
 .badge.e{background:#FAEEDA;color:#854F0B}
 .dbtns.d3 .bt.p{flex:1.2}
 .bt.ed{background:#FAEEDA;color:#854F0B;border:2px solid #EF9F27}
@@ -903,16 +932,21 @@ body.refreshing::before{opacity:1;animation:refr 1.1s linear infinite}
       <div class="citems" id="cItems"></div>
       <div class="csum">
         <div class="kc" style="--kb:#ECEAE4;--kcol:#5F5E5A;--kt:#5F5E5A"><span class="ic"><svg class="icon" viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><div><small>Subtotal</small><b class="num" id="cSubtotal">Rp 0</b></div></div>
-        <div class="kc" style="--kb:#FDF1EA;--kcol:#D85A30;--kt:#B5481E"><span class="ic"><svg class="icon" viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><div><small>Diskon</small><b class="num" id="cDisc">Rp 0</b></div></div>
+        <button class="kc kf" data-cf="disc" style="--kb:#FDF1EA;--kcol:#D85A30;--kt:#B5481E"><span class="ic"><svg class="icon" viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><div><small>Diskon</small><b class="num" id="cDisc">Rp 0</b></div><span class="kcn" id="cnDisc"></span></button>
         <div class="kc big" id="cTotBox"><span class="ic"><svg class="icon" viewBox="0 0 24 24"><ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4c0-1.7-2.7-3-6-3"/></svg></span><div><small id="cTotL">TOTAL</small><b class="num" id="cTotal">Rp 0</b></div></div>
         <div class="obx cob" id="cOb" hidden><span class="obi"><svg class="icon" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span><div class="t"><b>Obral</b><small id="cObQ"></small></div><span class="v num" id="cObV">Rp 0</span></div>
         <div class="msk cmsk" id="cMsk" hidden><span>Total uang masuk <small>(omzet + obral)</small></span><b class="num" id="cMasuk">Rp 0</b></div>
-        <div class="kc" style="--kb:#E6F1E9;--kcol:#23875A;--kt:#1E6B42"><span class="ic"><svg class="icon" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg></span><div><small>Cash</small><b class="num" id="cCash">Rp 0</b></div></div>
-        <div class="kc" style="--kb:#E7EEF9;--kcol:#1F5FAF;--kt:#1F4C8F"><span class="ic"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M17 21h4v-4"/></svg></span><div><small>QRIS</small><b class="num" id="cQris">Rp 0</b></div></div>
+        <button class="kc kf" data-cf="cash" style="--kb:#E6F1E9;--kcol:#23875A;--kt:#1E6B42"><span class="ic"><svg class="icon" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg></span><div><small>Cash</small><b class="num" id="cCash">Rp 0</b></div><span class="kcn" id="cnCash"></span></button>
+        <button class="kc kf" data-cf="qris" style="--kb:#E7EEF9;--kcol:#1F5FAF;--kt:#1F4C8F"><span class="ic"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M17 21h4v-4"/></svg></span><div><small>QRIS</small><b class="num" id="cQris">Rp 0</b></div><span class="kcn" id="cnQris"></span></button>
       </div>
     </div>
     <div class="cright">
-      <div class="paper"><div class="rc" id="cRcpt"></div></div>
+      <div class="paper" id="cPaper"><div class="rc" id="cRcpt"></div>
+        <div class="clst hidden" id="cLst">
+          <div class="clh"><button class="clb" id="cLstBack"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Struk</button><div class="clt"><b id="cLstT"></b><small id="cLstN"></small></div></div>
+          <div class="clrows" id="cLstRows"></div>
+          <div class="clft" id="cLstF"></div>
+        </div></div>
       <button class="pclose" id="cPrint"><span class="cc"><svg class="icon" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></span><span>Print closing</span></button>
     </div>
   </div>
@@ -1911,6 +1945,37 @@ function closingModel(A,ds,jam,past){
   if(A.deleted)L.push({t:'hr'},TX(`${A.deleted} transaksi dihapus`,{a:'c'}),TX('tidak termasuk perhitungan',{a:'c'}));
   return L;
 }
+
+/* ---- Closing: daftar transaksi per Diskon / Cash / QRIS ---- */
+let cFilt=null,cAct=[];
+const CF={disc:{t:'Transaksi dengan diskon',e:'diskon',col:'#B5481E'},cash:{t:'Transaksi Cash',e:'Cash',col:'#1E6B42'},qris:{t:'Transaksi QRIS',e:'QRIS',col:'#1F4C8F'}};
+function cfRows(k){return cAct.filter(t=>{const pp=payParts(t);return k==='disc'?(+t.diskon||0)>0:k==='cash'?pp.cash!==0:pp.qris!==0;});}
+function cfCounts(){[['disc','cnDisc'],['cash','cnCash'],['qris','cnQris']].forEach(([k,id])=>{$(id).innerHTML=`${cfRows(k).length} transaksi<svg class="icon" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>`;});}
+const itemsTxt=t=>(t.items||[]).map(i=>i.nama+(+i.qty>1?' ×'+i.qty:'')).join(', ');
+function cfRender(){
+  document.querySelectorAll('.kc.kf').forEach(b=>b.classList.toggle('on',b.dataset.cf===cFilt));
+  $('cRcpt').classList.toggle('hidden',!!cFilt);$('cLst').classList.toggle('hidden',!cFilt);
+  if(!cFilt)return;
+  const k=cFilt,c=CF[k],rows=cfRows(k).slice().sort((a,b)=>String(a.jam).localeCompare(String(b.jam))||String(a.kode).localeCompare(String(b.kode)));
+  $('cLst').style.setProperty('--cl',c.col);$('cLstT').textContent=c.t;$('cLstN').textContent=rows.length+' transaksi';
+  let sum=0;
+  $('cLstRows').innerHTML=rows.length?rows.map((t,i)=>{const pp=payParts(t),dc=+t.diskon||0,m=t.metode;
+    sum+=k==='disc'?dc:k==='cash'?pp.cash:pp.qris;
+    const part=m==='SPLIT'&&k!=='disc'?`<small>${k==='cash'?'cash':'QRIS'} Rp ${num(k==='cash'?pp.cash:pp.qris)}</small>`:'';
+    const det=`<div class="cld">${(t.items||[]).map(x=>`<div class="it"><span>${x.nama} ×${x.qty}</span><span class="num">${num(x.subtotal)}</span></div>${+x.diskon?`<div class="dcl"><span>&nbsp;&nbsp;diskon</span><span class="num">-${num(x.diskon)}</span></div>`:''}`).join('')}
+      <div class="sep"></div><div><span>Subtotal</span><span class="num">Rp ${num(t.subtotal)}</span></div>
+      <div class="dcl"><span>Diskon</span><span class="num">-Rp ${num(dc)}</span></div>
+      <div class="ctl"><span>Total</span><span class="num">Rp ${num(t.total)}</span></div>
+      <div><span>Bayar</span><span>${m}${m==='SPLIT'?` · QRIS ${num(pp.qris)} + cash ${num(pp.cash)}`:''}</span></div>${t.editDari?`<div><span>Edit dari</span><span>#${t.editDari}</span></div>`:''}</div>`;
+    return `<div class="clr" data-i="${i}"><button><span class="tm num">${String(t.jam||'').slice(0,5)}</span>
+      <span class="md"><b>#${t.kode}</b><small><span class="pm ${m==='QRIS'?'q':m==='SPLIT'?'s':'c'}">${m}</span> ${esc(itemsTxt(t))}</small></span>
+      <span class="am"><b class="num">Rp ${num(t.total)}</b>${part}${dc?`<small class="dc num">diskon -Rp ${num(dc)}</small>`:''}</span></button>${det}</div>`;}).join('')
+    :`<div class="clemp">Belum ada transaksi ${c.e} di tanggal ini</div>`;
+  $('cLstF').innerHTML=rows.length?`<span>${k==='disc'?'Total potongan diskon':'Total '+c.e}</span><b class="num">${k==='disc'?'-':''}Rp ${num(sum)}</b>`:'';
+  $('cLstF').classList.toggle('hidden',!rows.length);}
+document.querySelectorAll('.kc.kf').forEach(b=>b.onclick=()=>{cFilt=cFilt===b.dataset.cf?null:b.dataset.cf;cfRender();$('cPaper').scrollTop=0;});
+$('cLstBack').onclick=()=>{cFilt=null;cfRender();$('cPaper').scrollTop=0;};
+$('cLstRows').onclick=e=>{const r=e.target.closest('.clr');if(r)r.classList.toggle('open');};
 let cDay=null;   // tanggal closing yang dilihat (null = hari ini)
 function cDateUI(){const t=todayStr(),ds=cDay||t,isT=ds===t,[y,m,d]=ds.split('-').map(Number);
   $('cDateLbl').textContent=`${HARI[new Date(y,m-1,d).getDay()]}, ${d} ${BLN3[m-1]} ${y}`;
@@ -1924,9 +1989,9 @@ $('cDate').onchange=e=>cSet(e.target.value);
 async function loadClosing(){
   const t=todayStr(),ds=cDay||t,isT=ds===t,w=nowWIB();cDateUI();
   await swr('c',ds,ds,(list,skel)=>{
-    if(skel){$('cItems').innerHTML=SKEL(4);return;}
+    if(skel){$('cItems').innerHTML=SKEL(4);['cnDisc','cnCash','cnQris'].forEach(i=>$(i).innerHTML='');cAct=[];cfRender();return;}
     if((cDay||todayStr())!==ds)return;   // tanggal sudah diganti lagi
-    const A=aggregate(list);
+    const A=aggregate(list);cAct=A.act;cfCounts();cfRender();
     const last=A.act.map(x=>String(x.jam||'').slice(0,5)).filter(Boolean).sort().pop()||'-';
     const jam=isT?pad(w.h)+':'+pad(w.min):last;
     $('cSub').textContent=isT?`${fmtLong(ds)} · tutup ${jam} WIB · ${A.act.length} transaksi`:`${fmtLong(ds)}${last!=='-'?' · transaksi terakhir '+last+' WIB':''} · ${A.act.length} transaksi`;
@@ -1942,7 +2007,7 @@ async function loadClosing(){
   });
 }
 $('cPrint').onclick=()=>{if(cModel)printModel(cModel,true,'closing');};
-$('mClosing').onclick=()=>{cDay=null;go('closing');loadClosing();};
+$('mClosing').onclick=()=>{cDay=null;cFilt=null;go('closing');loadClosing();};
 
 render();updSync();flush();
 function warmCache(){if(!API_URL||!navigator.onLine)return;const t=todayStr(),m1=t.slice(0,8)+'01',w7=addDays(t,-7);fetchRange(w7<m1?w7:m1,t,true).catch(()=>{});}
