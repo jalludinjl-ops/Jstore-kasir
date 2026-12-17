@@ -357,6 +357,15 @@ input{font-family:inherit;color:inherit;user-select:text;-webkit-user-select:tex
 .nmc button.k{border-style:dashed;color:#1F5FAF}.nmc button.k.on{border-style:solid;color:#fff}
 .nmc .icon{font-size:calc(var(--c)*1.7)}
 .nmin{width:100%;border:2px solid var(--ink);border-radius:calc(var(--c)*1.2);padding:calc(var(--c)*.8) calc(var(--c)*1.2);font:inherit;font-size:calc(var(--c)*1.6);font-weight:700;background:#fff;color:var(--ink);outline:none}
+.lstar{position:absolute;right:calc(var(--c)*3.8);bottom:calc(var(--c)*6.4);z-index:2;width:calc(var(--c)*5.2);height:calc(var(--c)*5.2);border-radius:50%;background:rgba(255,255,255,.7);border:1.5px solid #C9C7C1;color:var(--ink);display:flex;align-items:center;justify-content:center;transition:transform .35s var(--spring)}
+.lstar .icon{font-size:calc(var(--c)*2.5)}.lstar:active{transform:scale(.88)}
+.edban.lu{background:#F1F0EC;border-color:var(--ink);color:var(--ink)}.edban.lu button{color:var(--ink)}
+.badge.lu{background:var(--ink);color:#fff;display:inline-flex;align-items:center;gap:3px;margin-right:calc(var(--c)*.5)}.badge.lu .icon{font-size:1.1em}
+.lplu{display:flex;gap:calc(var(--c)*.7);margin-bottom:calc(var(--c)*1)}
+.lplu>div{flex:1;border-radius:calc(var(--c)*1.1);padding:calc(var(--c)*.7) calc(var(--c)*1);background:#EFEDE8}
+.lplu>div.s{background:var(--ink);color:#fff}
+.lplu small{display:flex;align-items:center;gap:3px;font-size:calc(var(--c)*1.05);font-weight:800;opacity:.8}.lplu small .icon{font-size:1.15em}
+.lplu b{font-size:calc(var(--c)*1.6);font-weight:800}
 .badge.e{background:#FAEEDA;color:#854F0B}
 .dbtns.d3 .bt.p{flex:1.2}
 .bt.ed{background:#FAEEDA;color:#854F0B;border:2px solid #EF9F27}
@@ -727,6 +736,7 @@ body.refreshing::before{opacity:1;animation:refr 1.1s linear infinite}
     <div class="hbig num" id="hClock">--:--</div>
     <div class="hsub"><b class="hsec num" id="hSec">:--</b><br><span>WIB</span></div>
   </div>
+  <button class="lstar" id="luarBtn" aria-label="Transaksi luar toko"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.6l6.1-.8z" fill="currentColor" stroke="none"/></svg></button>
   <div class="homesync"><button class="prn sync" hidden></button> <span class="sync"></span></div>
   <div class="calpop hidden" id="calPop">
     <div class="cph"><button id="cpPrev" aria-label="Bulan sebelumnya"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span id="cpTitle">-</span><button id="cpNext" aria-label="Bulan berikutnya"><svg class="icon" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
@@ -919,6 +929,7 @@ body.refreshing::before{opacity:1;animation:refr 1.1s linear infinite}
       <div class="lprt" id="lSelT">HARI INI</div><div class="lprs" id="lSelS">-</div>
       <div class="lpoml" id="lOmL" hidden>OMZET (TANPA OBRAL)</div>
       <div class="lpbig num" id="lOmzet">Rp 0</div>
+      <div class="lplu" id="lLu" hidden></div>
       <div class="lpob" id="lOb" hidden><div class="obx"><span class="obi"><svg class="icon" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span><div class="t"><b>Obral</b><small id="lObQ"></small></div><span class="v num" id="lObV">Rp 0</span></div>
         <div class="msk"><span>Uang masuk <small>(omzet + obral)</small></span><b class="num" id="lMasuk">Rp 0</b></div></div>
       <div class="lpkp"><div><small>Transaksi</small><b class="num" id="lTrx">0</b></div><div><small>Pcs</small><b class="num" id="lPcs">0</b></div><div><small>Cash</small><b class="num gc" id="lCash">0</b></div><div><small>QRIS</small><b class="num gq" id="lQris">0</b></div></div>
@@ -1004,6 +1015,7 @@ const I={
   warn:'<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/></svg>',
   back:'<svg class="icon" viewBox="0 0 24 24"><path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 0 1 0 10h-1"/></svg>',
   edit:'<svg class="icon" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+  star:'<svg class="icon" viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.6l6.1-.8z" fill="currentColor" stroke="none"/></svg>',
   print:'<svg class="icon" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>',
   trash:'<svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg>'
 };
@@ -1030,10 +1042,11 @@ function busy(on,txt){$('busy').textContent=txt||'Memuat…';$('busy').classList
 let __needReload=false;   // setelah print ke RawBT, muat ulang halaman saat pindah ke Beranda/Input (sama efeknya dengan tutup-buka aplikasi)
 /* Navigasi + tombol back tablet: back = kembali ke halaman sebelumnya, tidak menutup aplikasi */
 let curView='home';
+let LUAR=false;  // mode transaksi luar toko (★): tidak masuk closing, tetap masuk laporan
 let EDIT=null;   // transaksi yang sedang diedit: {kode, old, parts:{cash,qris}}
-function showView(v){if(v!=='input'&&EDIT){EDIT=null;edUI();resetInput();}curView=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));const el=$(v);bump(el,'vin');if(v==='home')stagger(el,'.hmid > *');}
+function showView(v){if(v!=='input'&&(EDIT||LUAR)){EDIT=null;LUAR=false;edUI();resetInput();}curView=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));const el=$(v);bump(el,'vin');if(v==='home')stagger(el,'.hmid > *');}
 function go(v){
-  if(__needReload&&!EDIT&&(v==='home'||v==='input')){try{sessionStorage.setItem('jstore_go',v);}catch(_){}location.reload();return;}
+  if(__needReload&&!EDIT&&!LUAR&&(v==='home'||v==='input')){try{sessionStorage.setItem('jstore_go',v);}catch(_){}location.reload();return;}
   if(v===curView)return;
   try{
     if(v==='home'){if(history.state&&history.state.v&&history.state.v!=='home')history.back();}
@@ -1195,6 +1208,7 @@ $('input').addEventListener('keydown',e=>{
 });
 function resetInput(){items.forEach(i=>{i.q=0;i.disc=0;if(i.man)i.harga=0;});pruneDyn();gdisc=0;ed=null;edErr='';npClose();render();}
 $('plusBtn').onclick=()=>go('input');
+$('luarBtn').onclick=()=>{EDIT=null;resetInput();LUAR=true;go('input');edUI();render();};
 
 /* =================== KALKULATOR =================== */
 const CK={toks:[],cur:'',done:false};const OPS={'+':'+','-':'−','*':'×','/':'÷'};
@@ -1257,12 +1271,15 @@ function startEdit(t){
   showView('input');try{history.replaceState({v:'input'},'');}catch(_){}
 }
 function edUI(){
-  $('edBan').classList.toggle('hidden',!EDIT);$('input').classList.toggle('editing',!!EDIT);
+  const lu=LUAR||(EDIT&&EDIT.old.luar);
+  $('edBan').classList.toggle('hidden',!EDIT&&!LUAR);$('input').classList.toggle('editing',!!EDIT);$('input').classList.toggle('luar',!!lu);$('edBan').classList.toggle('lu',!!lu);
   $('payTx').textContent=EDIT?'Simpan':'Bayar';
+  if(LUAR&&!EDIT)$('edBan').innerHTML=`<div>${I.star}<b>Transaksi luar toko</b><small>Tidak masuk closing · uang tidak masuk laci</small></div><button id="edCancel">Batal</button>`;
   if(EDIT)$('edBan').innerHTML=`<div>${I.edit}<b>Mengedit #${EDIT.kode}</b><small>Total lama Rp ${num(EDIT.old.total)} · dibayar ${EDIT.old.metode}</small></div><button id="edCancel">Batal</button>`;
 }
 function cancelEdit(){if(!EDIT)return;EDIT=null;edUI();resetInput();}
-$('edBan').onclick=e=>{if(e.target.closest('#edCancel')){cancelEdit();showView('riwayat');try{history.replaceState({v:'riwayat'},'');}catch(_){}loadRiwayat();}};
+$('edBan').onclick=e=>{if(e.target.closest('#edCancel')&&LUAR&&!EDIT){LUAR=false;edUI();resetInput();go('home');return;}
+  if(e.target.closest('#edCancel')){cancelEdit();showView('riwayat');try{history.replaceState({v:'riwayat'},'');}catch(_){}loadRiwayat();}};
 function openEdOv(){
   const T=totals(),df=T.t-(+EDIT.old.total||0),ref=df<0;
   $('edOv').dataset.m=ref?'ref':'eq';
@@ -1439,7 +1456,7 @@ function nextKode(ds){const [y,m,d]=ds.split('-');const pre=`${d}${m}${y.slice(2
   return pre+String(mx+1).padStart(3,'0');}
 function buildTrx(metode,bayar){
   const T=totals(),w=nowWIB();
-  const base=buildTrx0(metode,bayar,T,w);if(!EDIT)return base;
+  const base=buildTrx0(metode,bayar,T,w);if(LUAR||(EDIT&&EDIT.old.luar))base.luar=true;if(!EDIT)return base;
   /* edit: pembayaran lama + selisih (tambah bayar / uang dikembalikan) */
   const op=EDIT.parts,df=T.t-(+EDIT.old.total||0);
   const dp=metode==='CASH'?{cash:df,qris:0}:metode==='QRIS'?{cash:0,qris:df}:metode==='SPLIT'?{cash:SP.c,qris:SP.q}:{cash:df,qris:0};
@@ -1538,9 +1555,9 @@ function hapusTrx(kode){
   sdb();flush();return jam;
 }
 function finishPay(metode,bayar){
-  try{const wasEdit=!!EDIT,trx=saveTrx(buildTrx(metode,bayar));closePay();$('edOv').classList.remove('on');EDIT=null;edUI();resetInput();curStruk=trx;strukFrom='baru';
+  try{const wasEdit=!!EDIT,trx=saveTrx(buildTrx(metode,bayar));closePay();$('edOv').classList.remove('on');EDIT=null;LUAR=false;edUI();resetInput();curStruk=trx;strukFrom='baru';
     const off=API_URL&&!navigator.onLine;
-    const drawer=wasEdit?(trx.selisihMetode==='CASH'||trx.selisihMetode==='SPLIT'||trx.selisihMetode==='KEMBALI'):trx.metode!=='QRIS';
+    const drawer=trx.luar?false:wasEdit?(trx.selisihMetode==='CASH'||trx.selisihMetode==='SPLIT'||trx.selisihMetode==='KEMBALI'):trx.metode!=='QRIS';
     // langsung cetak struk (laci terbuka bila ada uang cash), lalu kembali ke Beranda / Riwayat
     printModel(receiptModel(trx),drawer,null,()=>{if(wasEdit){rDate=todayStr();$('rQ').value='';showView('riwayat');try{history.replaceState({v:'riwayat'},'');}catch(_){}loadRiwayat();}else go('home');});
     if(!isAndroid)return;
@@ -1780,14 +1797,14 @@ if(hasBLE){
 let curStruk=null,strukFrom='baru';
 function showStruk(t,from){
   curStruk=t;strukFrom=from;$('rcptScreen').innerHTML=modelHtml(receiptModel(t));
-  prepPrint('struk:'+t.kode+':'+from,receiptModel(t),from==='baru'&&t.metode!=='QRIS');
+  prepPrint('struk:'+t.kode+':'+from,receiptModel(t),from==='baru'&&t.metode!=='QRIS'&&!t.luar);
   $('strukSub').innerHTML=from==='baru'?(navigator.onLine||!API_URL?`<span class="okline">${I.check}Transaksi tersimpan</span> · siap dicetak`:`<span class="okline" style="color:#B5481E">${I.check}Tersimpan di tablet</span> · terkirim otomatis saat online`):'Cetak ulang · #'+t.kode;
   $('newBtn').classList.toggle('hidden',from!=='baru');go('struk');
 }
 $('strukBack').onclick=()=>{if(strukFrom==='riwayat')go('riwayat');else go('home');};
 $('newBtn').onclick=()=>go('input');
 $('printBtn').onclick=()=>{if(!curStruk)return;const t=curStruk,from=strukFrom;
-  printModel(receiptModel(t),from==='baru'&&t.metode!=='QRIS','struk:'+t.kode+':'+from,from==='baru'?()=>go('home'):null);};
+  printModel(receiptModel(t),from==='baru'&&t.metode!=='QRIS'&&!t.luar,'struk:'+t.kode+':'+from,from==='baru'?()=>go('home'):null);};
 
 /* =================== RIWAYAT TRANSAKSI =================== */
 let rDate=todayStr(),rRows=[],rCur=null;
@@ -1813,8 +1830,8 @@ async function loadRiwayat(){
 }
 function renderRiwayat(){
   const q=$('rQ').value.trim(),act=rRows.filter(t=>!gone(t)),dl=rRows.filter(t=>t.status==='DIHAPUS').length,de=rRows.filter(t=>t.status==='DIEDIT').length;
-  $('rOmzet').textContent='Rp '+num(act.reduce((a,t)=>a+omzetOf(t),0));$('rCount').textContent=act.length;
-  $('rCountL').textContent='transaksi'+(dl?` · ${dl} dihapus`:'')+(de?` · ${de} diedit`:'');
+  $('rOmzet').textContent='Rp '+num(act.filter(t=>!t.luar).reduce((a,t)=>a+omzetOf(t),0));$('rOmzet').previousElementSibling.textContent=act.some(t=>t.luar)?'OMZET TOKO':'OMZET';$('rCount').textContent=act.length;
+  const lu=act.filter(t=>t.luar).length;$('rCountL').textContent='transaksi'+(lu?` · ${lu} ★ luar toko`:'')+(dl?` · ${dl} dihapus`:'')+(de?` · ${de} diedit`:'');
   const v=rRows.map((t,i)=>[t,i]).filter(([t])=>!q||String(t.kode).includes(q));
   $('rList').innerHTML=v.length?v.map(([t,i])=>{const del=gone(t);
     return `<div class="tr ${del?'gone':''}" data-i="${i}"><span class="nv num">Rp ${num(t.total)}</span><span class="jm num">${String(t.jam).slice(0,5)}</span>
@@ -1826,7 +1843,7 @@ function renderRiwayat(){
 function stBadge(t){
   if(t.status==='DIEDIT')return `<span class="badge x">DIEDIT${t.dieditKe?' → #'+String(t.dieditKe).split('-')[1]:''}${t.dihapusJam?' · '+t.dihapusJam:''}</span>`;
   if(t.status==='DIHAPUS')return `<span class="badge x">DIHAPUS${t.dihapusJam?' · '+t.dihapusJam:''}</span>`;
-  return (t.editDari?`<span class="badge e">EDIT DARI #${String(t.editDari).split('-')[1]||t.editDari}</span>`:'')+`<span class="badge ${t.metode==='QRIS'?'q':t.metode==='SPLIT'?'s':'c'}">${t.metode} · LUNAS</span>`;}
+  return (t.luar?`<span class="badge lu">${I.star}LUAR TOKO</span>`:'')+(t.editDari?`<span class="badge e">EDIT DARI #${String(t.editDari).split('-')[1]||t.editDari}</span>`:'')+`<span class="badge ${t.metode==='QRIS'?'q':t.metode==='SPLIT'?'s':'c'}">${t.metode} · LUNAS</span>`;}
 /* detail transaksi bergaya struk (Riwayat) */
 function detailHtml(t){
   const del=gone(t),[y,m,d]=String(t.tanggal).split('-').map(Number),hr=HARI[new Date(y,m-1,d).getDay()];
@@ -1936,7 +1953,9 @@ function lDraw(){
   if(lSel.t==='month'){$('lSelT').textContent='SELURUH BULAN';$('lSelS').textContent=nm;}
   else if(lSel.t==='week'){const w=WEEKS(ym)[lSel.w];$('lSelT').textContent='MINGGU '+(lSel.w+1);$('lSelS').textContent=`${w[0]} – ${w[1]} ${BULAN[m-1]} ${y}`;}
   else{$('lSelT').textContent=lSel.d===t?'HARI INI':'PER HARI';$('lSelS').textContent=fmtLong(lSel.d);}
-  if(lSkel){['lOmzet','lTrx','lPcs','lCash','lQris'].forEach(i=>$(i).textContent='…');$('lBars').innerHTML=SKEL(5);$('lOb').hidden=true;$('lOmL').hidden=true;return;}
+  if(lSkel){['lOmzet','lTrx','lPcs','lCash','lQris'].forEach(i=>$(i).textContent='…');$('lBars').innerHTML=SKEL(5);$('lOb').hidden=true;$('lOmL').hidden=true;$('lLu').hidden=true;return;}
+  {const lu=A.act.filter(x=>x.luar),lv=lu.reduce((a,x)=>a+omzetOf(x),0);$('lLu').hidden=!lu.length;
+   if(lu.length)$('lLu').innerHTML=`<div><small>Toko</small><b class="num">Rp ${num(A.tot-lv)}</b></div><div class="s"><small>${I.star}Luar toko · ${lu.length} trx</small><b class="num">Rp ${num(lv)}</b></div>`;}
   $('lOmzet').textContent='Rp '+num(A.tot);$('lOmL').hidden=!A.hasOb;$('lOb').hidden=!A.hasOb;
   if(A.hasOb){$('lObV').textContent='Rp '+num(A.ob.v);$('lObQ').textContent='×'+A.ob.q+' pcs · terpisah dari omzet';$('lMasuk').textContent='Rp '+num(A.masuk);}$('lTrx').textContent=A.act.length;$('lPcs').textContent=num(A.pcs);
   $('lCash').textContent=sj(A.cash)==='—'?'0':num(A.cash);$('lQris').textContent=num(A.qris);
@@ -2022,7 +2041,7 @@ async function loadClosing(){
   await swr('c',ds,ds,(list,skel)=>{
     if(skel){$('cItems').innerHTML=SKEL(4);['cnDisc','cnCash','cnQris'].forEach(i=>$(i).innerHTML='');cAct=[];cfRender();return;}
     if((cDay||todayStr())!==ds)return;   // tanggal sudah diganti lagi
-    const A=aggregate(list);cAct=A.act;cfCounts();cfRender();
+    const A=aggregate(list.filter(t=>!t.luar));cAct=A.act;cfCounts();cfRender();
     const last=A.act.map(x=>String(x.jam||'').slice(0,5)).filter(Boolean).sort().pop()||'-';
     const jam=isT?pad(w.h)+':'+pad(w.min):last;
     $('cSub').textContent=isT?`${fmtLong(ds)} · tutup ${jam} WIB · ${A.act.length} transaksi`:`${fmtLong(ds)}${last!=='-'?' · transaksi terakhir '+last+' WIB':''} · ${A.act.length} transaksi`;
