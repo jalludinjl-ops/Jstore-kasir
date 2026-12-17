@@ -366,6 +366,26 @@ input{font-family:inherit;color:inherit;user-select:text;-webkit-user-select:tex
 .lplu>div.s{background:var(--ink);color:#fff}
 .lplu small{display:flex;align-items:center;gap:3px;font-size:calc(var(--c)*1.05);font-weight:800;opacity:.8}.lplu small .icon{font-size:1.15em}
 .lplu b{font-size:calc(var(--c)*1.6);font-weight:800}
+.lhr{display:flex;align-items:center;gap:calc(var(--c)*1.2)}
+.lrgb{display:flex;align-items:center;gap:calc(var(--c)*.7);height:calc(var(--c)*5.6);padding:0 calc(var(--c)*1.9);border-radius:999px;background:#fff;color:var(--ink);font-weight:800;font-size:calc(var(--c)*1.6);transition:background .2s,color .2s,transform .35s var(--spring)}
+.lrgb .icon{font-size:calc(var(--c)*2.2)}.lrgb:active{transform:scale(.94)}.lrgb.on{background:var(--ink);color:#fff}
+.lpd.rg{background:#FDE6DC;box-shadow:none}.lpd.rg small{color:#B5481E}
+.lpd.rge{background:#D85A30;color:#fff;box-shadow:none}.lpd.rge small{color:#FFE3D8}
+.lpd.rgs{background:#D85A30;color:#fff;box-shadow:0 0 0 3px #FDE6DC;animation:pillIn .3s var(--spring)}.lpd.rgs small{color:#FFE3D8}
+.lpd{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.lpkp b.s1{font-size:calc(var(--c)*1.5)}.lpkp b.s2{font-size:calc(var(--c)*1.25)}
+.rgp{width:min(calc(var(--c)*52),94vw);background:#fff;border-radius:calc(var(--c)*2.8);padding:calc(var(--c)*2.6);box-shadow:0 30px 80px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:calc(var(--c)*1.4)}
+.ov.on .rgp{animation:mdIn .4s var(--spring)}
+.rgh{font-size:calc(var(--c)*1.2);font-weight:800;letter-spacing:.16em;color:#8A8984}
+.rgr{display:flex;align-items:center;gap:calc(var(--c)*1)}.dwrap.rgf{flex:1;position:relative;display:block}
+.rgbx{display:block;border:2px solid var(--ink);border-radius:calc(var(--c)*1.4);padding:calc(var(--c)*1) calc(var(--c)*1.3)}
+.rgbx small{display:block;font-size:calc(var(--c)*1.05);font-weight:800;color:#8A8984;letter-spacing:.08em}.rgbx b{font-size:calc(var(--c)*2);font-weight:800}
+.rgar{font-size:calc(var(--c)*2.2);color:#8A8984;flex-shrink:0}
+.rgc{display:flex;gap:calc(var(--c)*.7);flex-wrap:wrap}
+.rgc button{border:1.5px solid #E3E1DC;border-radius:99px;padding:calc(var(--c)*.7) calc(var(--c)*1.4);font-size:calc(var(--c)*1.4);font-weight:700;background:#fff;color:var(--ink);transition:transform .3s var(--spring)}
+.rgc button:active{transform:scale(.94)}
+.rgok{background:var(--ink);color:#fff;border-radius:calc(var(--c)*1.4);padding:calc(var(--c)*1.4);font-weight:800;font-size:calc(var(--c)*1.8)}
+.rgtip{font-size:calc(var(--c)*1.25);color:#8A8984;line-height:1.45}
 .badge.e{background:#FAEEDA;color:#854F0B}
 .dbtns.d3 .bt.p{flex:1.2}
 .bt.ed{background:#FAEEDA;color:#854F0B;border:2px solid #EF9F27}
@@ -905,17 +925,32 @@ body.refreshing::before{opacity:1;animation:refr 1.1s linear infinite}
     <div class="ckeys" id="cKeys"><button class="fn" data-ck="C" aria-label="C">C</button><button class="fn" data-ck="bs" aria-label="bs"><svg class="icon" viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7 6-7z"/><path d="M12 9l5 6M17 9l-5 6"/></svg></button><button class="fn" data-ck="%" aria-label="%">%</button><button class="op" data-ck="/" aria-label="/">÷</button><button class="" data-ck="7" aria-label="7">7</button><button class="" data-ck="8" aria-label="8">8</button><button class="" data-ck="9" aria-label="9">9</button><button class="op" data-ck="*" aria-label="*">×</button><button class="" data-ck="4" aria-label="4">4</button><button class="" data-ck="5" aria-label="5">5</button><button class="" data-ck="6" aria-label="6">6</button><button class="op" data-ck="-" aria-label="-">−</button><button class="" data-ck="1" aria-label="1">1</button><button class="" data-ck="2" aria-label="2">2</button><button class="" data-ck="3" aria-label="3">3</button><button class="op" data-ck="+" aria-label="+">+</button><button class="" data-ck="000" aria-label="000">000</button><button class="" data-ck="0" aria-label="0">0</button><button class="" data-ck="00" aria-label="00">00</button><button class="eq" data-ck="=" aria-label="=">=</button></div>
   </div>
 </div>
+<div class="ov" id="rgOv" role="dialog" aria-modal="true" aria-label="Pilih rentang tanggal">
+  <div class="rgp">
+    <div class="rgh">PILIH RENTANG TANGGAL</div>
+    <div class="rgr">
+      <span class="dwrap rgf" id="rgAw"><span class="rgbx"><small>DARI</small><b id="rgAl">-</b></span><input type="date" class="dov" id="rgA" aria-label="Dari tanggal"></span>
+      <svg class="icon rgar" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <span class="dwrap rgf" id="rgBw"><span class="rgbx"><small>SAMPAI</small><b id="rgBl">-</b></span><input type="date" class="dov" id="rgB" aria-label="Sampai tanggal"></span>
+    </div>
+    <div class="rgc" id="rgChips"><button data-q="7">7 hari terakhir</button><button data-q="30">30 hari terakhir</button><button data-q="m0">Bulan ini</button><button data-q="m1">Bulan lalu</button></div>
+    <div class="cerr" id="rgErr"></div>
+    <button class="rgok" id="rgOk">Tampilkan</button>
+    <div class="rgtip">Atau langsung di kalender: tekan lama tanggal awal, lalu ketuk tanggal akhirnya.</div>
+  </div>
+</div>
 <div class="ov" id="sheetOv"><div class="sheet" id="sheet"></div></div>
 
 <!-- ======================= LAPORAN ======================= -->
 <section class="view" id="laporan">
   <div class="hd">
     <div class="hl"><div class="tt">Laporan</div></div>
+    <div class="lhr"><button class="lrgb" id="lRgBtn"><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Rentang</span></button>
     <div class="lms">
       <button class="lmn" id="lPrev" aria-label="Bulan sebelumnya"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
       <span class="dwrap"><button class="lmb" id="lMonBtn" tabindex="-1"><span id="lMonLbl">-</span><svg class="icon" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button><input type="month" class="dov" id="lMonth" aria-label="Pilih bulan"></span>
       <button class="lmn" id="lNext" aria-label="Bulan berikutnya"><svg class="icon" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    </div>
+    </div></div>
   </div>
   <div class="lp">
     <div class="lpl">
@@ -1932,7 +1967,8 @@ const daysIn=ym=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m,0).ge
 const ymd=(ym,d)=>ym+'-'+String(d).padStart(2,'0');
 const WEEKS=ym=>[[1,7],[8,14],[15,21],[22,daysIn(ym)]];
 const sj=n=>!n?'—':n>=1e6?(n/1e6).toFixed(1).replace('.',',').replace(',0','')+'jt':n>=1e3?Math.round(n/1e3)+'rb':String(n);
-function lSelRange(){const ym=lMon;if(lSel.t==='month')return[ymd(ym,1),ymd(ym,daysIn(ym))];
+let lRList=[],lRSkel=false,rgStart=null,rgLP=false;
+function lSelRange(){const ym=lMon;if(lSel.t==='range')return[lSel.a,lSel.b];if(lSel.t==='month')return[ymd(ym,1),ymd(ym,daysIn(ym))];
   if(lSel.t==='week'){const w=WEEKS(ym)[lSel.w];return[ymd(ym,w[0]),ymd(ym,w[1])];}return[lSel.d,lSel.d];}
 function lDraw(){
   const ym=lMon,[y,m]=ym.split('-').map(Number),nm=BULAN[m-1]+' '+y,t=todayStr(),n=daysIn(ym);
@@ -1945,37 +1981,78 @@ function lDraw(){
   const lead=(new Date(y,m-1,1).getDay()+6)%7,wsel=lSel.t==='week'?WEEKS(ym)[lSel.w]:null;let h='';
   for(let i=0;i<lead;i++)h+='<span class="lpd e"></span>';
   for(let d=1;d<=n;d++){const ds=ymd(ym,d),v=byDay[ds]||0,fut=ds>t;
-    const c=['lpd',fut?'f':'',!v&&!fut?'z':'',ds===t?'td':'',wsel&&d>=wsel[0]&&d<=wsel[1]?'wk':'',lSel.t==='day'&&lSel.d===ds?'on':''].join(' ');
+    const inR=lSel.t==='range'&&ds>=lSel.a&&ds<=lSel.b,edR=inR&&(ds===lSel.a||ds===lSel.b);
+    const c=['lpd',fut?'f':'',!v&&!fut?'z':'',ds===t?'td':'',wsel&&d>=wsel[0]&&d<=wsel[1]?'wk':'',lSel.t==='day'&&lSel.d===ds?'on':'',edR?'rge':inR?'rg':'',rgStart===ds?'rgs':''].join(' ');
     h+=`<button class="${c}" data-d="${ds}"><b>${d}</b><small>${fut||lSkel?'':v?sj(v):'—'}</small></button>`;}
   $('lDays').innerHTML=h;
   // rincian kanan
-  const [a,b]=lSelRange(),A=aggregate(lList.filter(x=>x.tanggal>=a&&x.tanggal<=b));
+  const isR=lSel.t==='range',[a,b]=lSelRange(),A=aggregate((isR?lRList:lList).filter(x=>x.tanggal>=a&&x.tanggal<=b));
+  $('lRgBtn').classList.toggle('on',isR);
+  if(isR){$('lSelT').textContent='RENTANG TANGGAL';$('lSelS').textContent=`${rgFmt(a,b)} · ${dayDiff(a,b)+1} hari`;}else
   if(lSel.t==='month'){$('lSelT').textContent='SELURUH BULAN';$('lSelS').textContent=nm;}
   else if(lSel.t==='week'){const w=WEEKS(ym)[lSel.w];$('lSelT').textContent='MINGGU '+(lSel.w+1);$('lSelS').textContent=`${w[0]} – ${w[1]} ${BULAN[m-1]} ${y}`;}
   else{$('lSelT').textContent=lSel.d===t?'HARI INI':'PER HARI';$('lSelS').textContent=fmtLong(lSel.d);}
-  if(lSkel){['lOmzet','lTrx','lPcs','lCash','lQris'].forEach(i=>$(i).textContent='…');$('lBars').innerHTML=SKEL(5);$('lOb').hidden=true;$('lOmL').hidden=true;$('lLu').hidden=true;return;}
+  if(isR?lRSkel:lSkel){['lOmzet','lTrx','lPcs','lCash','lQris'].forEach(i=>$(i).textContent='…');$('lBars').innerHTML=SKEL(5);$('lOb').hidden=true;$('lOmL').hidden=true;$('lLu').hidden=true;return;}
   {const lu=A.act.filter(x=>x.luar),lv=lu.reduce((a,x)=>a+omzetOf(x),0);$('lLu').hidden=!lu.length;
    if(lu.length)$('lLu').innerHTML=`<div><small>Toko</small><b class="num">Rp ${num(A.tot-lv)}</b></div><div class="s"><small>${I.star}Luar toko · ${lu.length} trx</small><b class="num">Rp ${num(lv)}</b></div>`;}
   $('lOmzet').textContent='Rp '+num(A.tot);$('lOmL').hidden=!A.hasOb;$('lOb').hidden=!A.hasOb;
   if(A.hasOb){$('lObV').textContent='Rp '+num(A.ob.v);$('lObQ').textContent='×'+A.ob.q+' pcs · terpisah dari omzet';$('lMasuk').textContent='Rp '+num(A.masuk);}$('lTrx').textContent=A.act.length;$('lPcs').textContent=num(A.pcs);
   $('lCash').textContent=sj(A.cash)==='—'?'0':num(A.cash);$('lQris').textContent=num(A.qris);
+  ['lTrx','lPcs','lCash','lQris'].forEach(i=>{const L=$(i).textContent.length;$(i).classList.toggle('s1',L>7&&L<=9);$(i).classList.toggle('s2',L>9);});
   const arr=A.groups.sort((x,y)=>y.vn-x.vn);
   $('lBars').innerHTML=arr.length?arr.map(g=>`<div class="lpit"><span class="dot" style="background:${g.col};color:${g.fg}">${g.lb}</span><div class="nm">${g.nama}<small>${g.q} pcs</small></div><div class="vv num">Rp ${num(g.vn)}</div></div>`).join('')
     :'<div class="tempty">Belum ada penjualan di periode ini</div>';
   stagger($('lBars'),'.lpit');
 }
 async function loadLaporan(){
-  const ym=lMon;await swr('l',ymd(ym,1),ymd(ym,daysIn(ym)),(list,skel)=>{if(ym!==lMon)return;lSkel=!!skel;lList=list;lDraw();});
+  const ym=lMon;lRMon=ym;await swr('l',ymd(ym,1),ymd(ym,daysIn(ym)),(list,skel)=>{if(ym!==lMon)return;lSkel=!!skel;lList=list;lDraw();});
 }
-function lSetMonth(ym){lMon=ym;const t=todayStr();lSel=t.slice(0,7)===ym?{t:'day',d:t}:{t:'month'};loadLaporan();}
+function lSetMonth(ym){lMon=ym;if(lSel.t==='range'&&ym>=lSel.a.slice(0,7)&&ym<=lSel.b.slice(0,7)){loadLaporan();return;}const t=todayStr();lSel=t.slice(0,7)===ym?{t:'day',d:t}:{t:'month'};loadLaporan();}
 const shiftMon=(ym,k)=>{let[y,m]=ym.split('-').map(Number);m+=k;if(m<1){m=12;y--;}if(m>12){m=1;y++;}return y+'-'+String(m).padStart(2,'0');};
 $('lPrev').onclick=()=>lSetMonth(shiftMon(lMon,-1));
 $('lNext').onclick=()=>lSetMonth(shiftMon(lMon,1));
 $('lMonth').onchange=()=>{if($('lMonth').value)lSetMonth($('lMonth').value);};
 $('lMonCard').onclick=()=>{lSel={t:'month'};lDraw();};
 $('lWeeks').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;lSel={t:'week',w:+b.dataset.w};lDraw();};
-$('lDays').onclick=e=>{const b=e.target.closest('[data-d]');if(!b||b.classList.contains('f'))return;lSel={t:'day',d:b.dataset.d};lDraw();};
-$('mLaporan').onclick=()=>{lMon=todayStr().slice(0,7);lSel={t:'day',d:todayStr()};go('laporan');loadLaporan();};
+$('lDays').onclick=e=>{const b=e.target.closest('[data-d]');if(!b||b.classList.contains('f'))return;
+  if(rgLP&&rgLP.d===b.dataset.d&&Date.now()-rgLP.t<700){rgLP=false;return;}   // klik bawaan setelah tekan lama
+  rgLP=false;
+  if(rgStart){const s0=rgStart;rgStart=null;lApplyRange(s0,b.dataset.d);return;}
+  lSel={t:'day',d:b.dataset.d};lDraw();};
+/* tekan lama tanggal = mulai rentang */
+{let tm=null,sx=0,sy=0,fired=false;
+ $('lDays').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-d]');if(!b||b.classList.contains('f'))return;sx=e.clientX;sy=e.clientY;
+   clearTimeout(tm);tm=setTimeout(()=>{fired=true;rgStart=b.dataset.d;try{navigator.vibrate&&navigator.vibrate(20);}catch(_){}lDraw();toast('Ketuk tanggal akhir rentang');},500);});
+ const stop=()=>clearTimeout(tm);
+ $('lDays').addEventListener('pointerup',()=>{stop();if(fired){fired=false;rgLP={d:rgStart,t:Date.now()};}});$('lDays').addEventListener('pointercancel',stop);$('lDays').addEventListener('pointerleave',stop);
+ $('lDays').addEventListener('pointermove',e=>{if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)stop();});
+ $('lDays').addEventListener('contextmenu',e=>e.preventDefault());}
+function dayDiff(a,b){const p=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d);};return Math.round((p(b)-p(a))/864e5);}
+function rgFmt(a,b){const[ya,ma,da]=a.split('-').map(Number),[yb,mb,db]=b.split('-').map(Number);
+  if(a===b)return `${da} ${BULAN[ma-1]} ${ya}`;
+  if(ya===yb&&ma===mb)return `${da} – ${db} ${BULAN[mb-1]} ${yb}`;
+  if(ya===yb)return `${da} ${BLN3[ma-1]} – ${db} ${BLN3[mb-1]} ${yb}`;
+  return `${da} ${BLN3[ma-1]} ${ya} – ${db} ${BLN3[mb-1]} ${yb}`;}
+const rgShort=ds=>{const[y,m,d]=ds.split('-').map(Number);return `${d} ${BLN3[m-1]} ${y}`;};
+async function lApplyRange(a,b){const t=todayStr();if(!a||!b)return;if(a>b)[a,b]=[b,a];if(b>t)b=t;if(a>t)a=t;
+  rgStart=null;lSel={t:'range',a,b};if(!(lMon>=a.slice(0,7)&&lMon<=b.slice(0,7)))lMon=b.slice(0,7);
+  lRList=[];lRSkel=true;lDraw();if(lMon!==lRMon)loadLaporan();
+  await swr('lr',a,b,(list,skel)=>{if(lSel.t!=='range'||lSel.a!==a||lSel.b!==b)return;lRSkel=!!skel;lRList=list;lDraw();});}
+let lRMon=null;
+/* popup rentang */
+let rgA=null,rgB=null;
+function rgUI(){$('rgAl').textContent=rgA?rgShort(rgA):'Pilih';$('rgBl').textContent=rgB?rgShort(rgB):'Pilih';$('rgA').value=rgA||'';$('rgB').value=rgB||'';
+  const t=todayStr();$('rgA').max=t;$('rgB').max=t;$('rgErr').textContent='';}
+$('lRgBtn').onclick=()=>{const[a,b]=lSel.t==='range'?[lSel.a,lSel.b]:lSelRange();rgA=a;rgB=b>todayStr()?todayStr():b;rgUI();$('rgOv').classList.add('on');};
+$('rgA').onchange=e=>{rgA=e.target.value||rgA;rgUI();};
+$('rgB').onchange=e=>{rgB=e.target.value||rgB;rgUI();};
+$('rgChips').onclick=e=>{const c=e.target.closest('[data-q]');if(!c)return;const t=todayStr(),q=c.dataset.q;
+  if(q==='7'){rgA=addDays(t,-6);rgB=t;}else if(q==='30'){rgA=addDays(t,-29);rgB=t;}
+  else{const ym=q==='m0'?t.slice(0,7):shiftMon(t.slice(0,7),-1);rgA=ymd(ym,1);rgB=q==='m0'?t:ymd(ym,daysIn(ym));}
+  rgUI();};
+$('rgOk').onclick=()=>{if(!rgA||!rgB){$('rgErr').textContent='Pilih tanggal dari dan sampai';return;}$('rgOv').classList.remove('on');lApplyRange(rgA,rgB);};
+$('rgOv').onclick=e=>{if(e.target.id==='rgOv')$('rgOv').classList.remove('on');};
+$('mLaporan').onclick=()=>{lMon=todayStr().slice(0,7);lSel={t:'day',d:todayStr()};rgStart=null;go('laporan');loadLaporan();};
 
 /* =================== CLOSING =================== */
 let cModel=null;
