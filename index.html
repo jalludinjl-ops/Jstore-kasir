@@ -386,6 +386,9 @@ input{font-family:inherit;color:inherit;user-select:text;-webkit-user-select:tex
 .rgc button:active{transform:scale(.94)}
 .rgok{background:var(--ink);color:#fff;border-radius:calc(var(--c)*1.4);padding:calc(var(--c)*1.4);font-weight:800;font-size:calc(var(--c)*1.8)}
 .rgtip{font-size:calc(var(--c)*1.25);color:#8A8984;line-height:1.45}
+.lsnd{bottom:calc(var(--c)*12.6)}
+.lsnd.off{color:#9A988F}.lsnd.off .icon path:nth-child(2){display:none}
+.lsnd.off:after{content:'';position:absolute;width:55%;height:2px;background:#9A988F;transform:rotate(-45deg);border-radius:2px}
 .badge.e{background:#FAEEDA;color:#854F0B}
 .dbtns.d3 .bt.p{flex:1.2}
 .bt.ed{background:#FAEEDA;color:#854F0B;border:2px solid #EF9F27}
@@ -756,6 +759,7 @@ body.refreshing::before{opacity:1;animation:refr 1.1s linear infinite}
     <div class="hbig num" id="hClock">--:--</div>
     <div class="hsub"><b class="hsec num" id="hSec">:--</b><br><span>WIB</span></div>
   </div>
+  <button class="lstar lsnd" id="sndBtn" aria-label="Suara tombol"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
   <button class="lstar" id="luarBtn" aria-label="Transaksi luar toko"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.6l6.1-.8z" fill="currentColor" stroke="none"/></svg></button>
   <div class="homesync"><button class="prn sync" hidden></button> <span class="sync"></span></div>
   <div class="calpop hidden" id="calPop">
@@ -1290,6 +1294,21 @@ const calcClose=()=>{$('calcOv').classList.remove('on');$('cHistBox').classList.
 $('cClose').onclick=calcClose;
 $('calcOv').onclick=e=>{if(e.target.id==='calcOv')calcClose();else if(!e.target.closest('#cHistBox,#cHist')&&!$('cHistBox').classList.contains('hidden')){$('cHistBox').classList.add('hidden');$('cHist').classList.remove('on');}};
 $('mKalk').onclick=()=>{cRender();$('calcOv').classList.add('on');};
+
+/* =================== SUARA TOMBOL (A1 · Bold) =================== */
+const SND=(()=>{let ac=null,on=true;try{on=localStorage.getItem('jstore_sound')!=='0';}catch(_){}
+  const ctx=()=>{try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(_){ac=null;}return ac;};
+  const tone=(f,d,type,vol,at)=>{const a=ctx();if(!a)return;const t=a.currentTime+(at||0),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02);};
+  const P={tap:()=>{tone(760,.07,'sine',.5);tone(380,.05,'triangle',.18);},
+           key:()=>{tone(560,.09,'sine',.55);tone(280,.07,'triangle',.22);},
+           pay:()=>{tone(660,.14,'sine',.45);tone(990,.3,'sine',.4,.1);tone(330,.1,'triangle',.15);}};
+  return{play:k=>{if(on)try{P[k]();}catch(_){}},get on(){return on;},set(v){on=v;try{localStorage.setItem('jstore_sound',v?'1':'0');}catch(_){}}};})();
+function sndUI(){$('sndBtn').classList.toggle('off',!SND.on);$('sndBtn').setAttribute('aria-pressed',SND.on?'true':'false');}
+$('sndBtn').onclick=()=>{SND.set(!SND.on);sndUI();if(SND.on)SND.play('key');toast(SND.on?'Suara tombol aktif':'Suara tombol dimatikan');};sndUI();
+const SND_KEY='.key,#notes [data-a],#uangPas,.mb,#spC,#spQ',SND_TAP='#npKeys button,#spKeys button,#cKeys button,.stp button,.nmc button,#npOk';
+document.addEventListener('pointerdown',e=>{if(!SND.on||e.button>0)return;const t=e.target;
+  if(t.closest(SND_KEY))SND.play('key');else if(t.closest(SND_TAP))SND.play('tap');},true);
 /* =================== EDIT TRANSAKSI =================== */
 function loadCart(t){
   resetInput();
@@ -1590,7 +1609,7 @@ function hapusTrx(kode){
   sdb();flush();return jam;
 }
 function finishPay(metode,bayar){
-  try{const wasEdit=!!EDIT,trx=saveTrx(buildTrx(metode,bayar));closePay();$('edOv').classList.remove('on');EDIT=null;LUAR=false;edUI();resetInput();curStruk=trx;strukFrom='baru';
+  try{const wasEdit=!!EDIT,trx=saveTrx(buildTrx(metode,bayar));SND.play('pay');closePay();$('edOv').classList.remove('on');EDIT=null;LUAR=false;edUI();resetInput();curStruk=trx;strukFrom='baru';
     const off=API_URL&&!navigator.onLine;
     const drawer=trx.luar?false:wasEdit?(trx.selisihMetode==='CASH'||trx.selisihMetode==='SPLIT'||trx.selisihMetode==='KEMBALI'):trx.metode!=='QRIS';
     // langsung cetak struk (laci terbuka bila ada uang cash), lalu kembali ke Beranda / Riwayat
