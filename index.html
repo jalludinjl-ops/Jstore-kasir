@@ -1307,8 +1307,11 @@ const SND=(()=>{let ac=null,on=true;try{on=localStorage.getItem('jstore_sound')!
 function sndUI(){$('sndBtn').classList.toggle('off',!SND.on);$('sndBtn').setAttribute('aria-pressed',SND.on?'true':'false');}
 $('sndBtn').onclick=()=>{SND.set(!SND.on);sndUI();if(SND.on)SND.play('key');toast(SND.on?'Suara tombol aktif':'Suara tombol dimatikan');};sndUI();
 const SND_KEY='.key,#notes [data-a],#uangPas,.mb,#spC,#spQ',SND_TAP='#npKeys button,#spKeys button,#cKeys button,.stp button,.nmc button,#npOk';
+const SND_ANY='button,a[href],[role="button"],[data-d],[data-w],.tr,.clr,.dov,select,label,input[type="date"],input[type="month"],input[type="checkbox"]';
 document.addEventListener('pointerdown',e=>{if(!SND.on||e.button>0)return;const t=e.target;
-  if(t.closest(SND_KEY))SND.play('key');else if(t.closest(SND_TAP))SND.play('tap');},true);
+  if(t.closest('#sndBtn'))return;                       // tombol speaker punya bunyinya sendiri
+  const b=t.closest(SND_ANY);if(!b||b.disabled||b.classList.contains('f')||b.classList.contains('e'))return;
+  SND.play(t.closest(SND_KEY)?'key':'tap');},true);
 /* =================== EDIT TRANSAKSI =================== */
 function loadCart(t){
   resetInput();
