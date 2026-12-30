@@ -393,6 +393,10 @@ input{font-family:inherit;color:inherit;user-select:text;-webkit-user-select:tex
 .badge.e{background:#FAEEDA;color:#854F0B}
 .dbtns.d3 .bt.p{flex:1.2}
 .bt.ed{background:#FAEEDA;color:#854F0B;border:2px solid #EF9F27}
+
+.edban .lu-info{flex:1;min-width:0}
+.edban .lu-date{display:grid;gap:4px;flex:0 0 100%;font-size:calc(var(--c)*1.15);font-weight:700;color:#854F0B}
+.edban .lu-date input{width:100%;min-width:0;background:#fff;border:1px solid #E5B65F;border-radius:calc(var(--c)*.9);padding:calc(var(--c)*.8);color:#222;font:inherit;font-size:calc(var(--c)*1.35)}
 .edban{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--c)*1);background:#FAEEDA;border:1.5px solid #EF9F27;color:#854F0B;border-radius:calc(var(--c)*1.4);padding:calc(var(--c)*.9) calc(var(--c)*1.2);margin-bottom:calc(var(--c)*1)}
 .edban>div{display:grid;grid-template-columns:auto 1fr;column-gap:calc(var(--c)*.7);align-items:center}
 .edban .icon{font-size:calc(var(--c)*2);grid-row:span 2}.edban b{font-size:calc(var(--c)*1.6);font-weight:800}.edban small{font-size:calc(var(--c)*1.15);font-weight:600}
@@ -1250,7 +1254,7 @@ $('input').addEventListener('keydown',e=>{
 });
 function resetInput(){items.forEach(i=>{i.q=0;i.disc=0;if(i.man)i.harga=0;});pruneDyn();gdisc=0;ed=null;edErr='';npClose();render();}
 $('plusBtn').onclick=()=>{manualTrxDate=null;go('input');};
-$('luarBtn').onclick=()=>{manualTrxDate=null;EDIT=null;resetInput();LUAR=true;go('input');edUI();render();};
+$('luarBtn').onclick=()=>{manualTrxDate=todayStr();EDIT=null;resetInput();LUAR=true;go('input');edUI();render();};
 
 /* =================== KALKULATOR =================== */
 const CK={toks:[],cur:'',done:false};const OPS={'+':'+','-':'−','*':'×','/':'÷'};
@@ -1334,11 +1338,12 @@ function edUI(){
   const lu=LUAR||(EDIT&&EDIT.old.luar);
   $('edBan').classList.toggle('hidden',!EDIT&&!LUAR);$('input').classList.toggle('editing',!!EDIT);$('input').classList.toggle('luar',!!lu);$('edBan').classList.toggle('lu',!!lu);
   $('payTx').textContent=EDIT?'Simpan':'Bayar';
-  if(LUAR&&!EDIT)$('edBan').innerHTML=`<div>${I.star}<b>Transaksi luar toko</b><small>Tidak masuk closing · uang tidak masuk laci</small></div><button id="edCancel">Batal</button>`;
+  if(LUAR&&!EDIT)$('edBan').innerHTML=`<div class="lu-info">${I.star}<b>Transaksi luar toko</b><small>Tidak masuk closing · uang tidak masuk laci</small></div><label class="lu-date">Tanggal transaksi<input id="luTrxDate" type="date" value="${manualTrxDate||todayStr()}"></label><button id="edCancel">Batal</button>`;
   if(EDIT)$('edBan').innerHTML=`<div>${I.edit}<b>Mengedit #${EDIT.kode}</b><small>Total lama Rp ${num(EDIT.old.total)} · dibayar ${EDIT.old.metode}</small></div><button id="edCancel">Batal</button>`;
 }
 function cancelEdit(){if(!EDIT)return;EDIT=null;edUI();resetInput();}
-$('edBan').onclick=e=>{if(e.target.closest('#edCancel')&&LUAR&&!EDIT){LUAR=false;edUI();resetInput();go('home');return;}
+$('edBan').addEventListener('change',e=>{if(e.target.id==='luTrxDate'&&e.target.value)manualTrxDate=e.target.value;});
+$('edBan').onclick=e=>{if(e.target.closest('#edCancel')&&LUAR&&!EDIT){LUAR=false;manualTrxDate=null;edUI();resetInput();go('home');return;}
   if(e.target.closest('#edCancel')){cancelEdit();showView('riwayat');try{history.replaceState({v:'riwayat'},'');}catch(_){}loadRiwayat();}};
 function openEdOv(){
   const T=totals(),df=T.t-(+EDIT.old.total||0),ref=df<0;
@@ -1615,11 +1620,11 @@ function hapusTrx(kode){
   sdb();flush();return jam;
 }
 function finishPay(metode,bayar){
-  try{const wasEdit=!!EDIT,wasManual=!!manualTrxDate,trx=saveTrx(buildTrx(metode,bayar));manualTrxDate=null;SND.play('pay');closePay();$('edOv').classList.remove('on');EDIT=null;LUAR=false;edUI();resetInput();curStruk=trx;strukFrom='baru';
+  try{const wasEdit=!!EDIT,wasManual=!!manualTrxDate,wasLuar=!!LUAR,trx=saveTrx(buildTrx(metode,bayar));manualTrxDate=null;SND.play('pay');closePay();$('edOv').classList.remove('on');EDIT=null;LUAR=false;edUI();resetInput();curStruk=trx;strukFrom='baru';
     const off=API_URL&&!navigator.onLine;
     const drawer=trx.luar?false:wasEdit?(trx.selisihMetode==='CASH'||trx.selisihMetode==='SPLIT'||trx.selisihMetode==='KEMBALI'):trx.metode!=='QRIS';
     // langsung cetak struk (laci terbuka bila ada uang cash), lalu kembali ke Beranda / Riwayat
-    printModel(receiptModel(trx),drawer,null,()=>{if(wasEdit||wasManual){rDate=trx.tanggal;$('rDate').value=rDate;$('rQ').value='';showView('riwayat');try{history.replaceState({v:'riwayat'},'');}catch(_){}loadRiwayat();}else go('home');});
+    printModel(receiptModel(trx),drawer,null,()=>{if(wasEdit||wasManual||wasLuar){rDate=trx.tanggal;$('rDate').value=rDate;$('rQ').value='';showView('riwayat');try{history.replaceState({v:'riwayat'},'');}catch(_){}loadRiwayat();}else go('home');});
     if(!isAndroid)return;
     setTimeout(()=>toast(off?'Tersimpan di tablet · #'+trx.kode+' · terkirim saat online':'Transaksi #'+trx.kode+' tersimpan · mencetak struk…',2500),50);
   }
