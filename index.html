@@ -58,6 +58,7 @@ input{font-family:inherit;color:inherit;user-select:text;-webkit-user-select:tex
 .badge.p{background:#FDF1EA;color:#B5481E;margin-left:calc(var(--c)*.4)}
 .prn{border:0;font-family:inherit;cursor:pointer}.prn[hidden]{display:none}
 .homesync{position:absolute;bottom:calc(var(--c)*2.4);right:calc(var(--c)*3.8);z-index:2}
+.version-tag{position:absolute;left:50%;bottom:calc(var(--c)*1.25);transform:translateX(-50%);z-index:3;font-size:calc(var(--c)*1.05);font-style:italic;font-weight:500;opacity:.8;color:var(--mid);white-space:nowrap;pointer-events:none}
 /* ================= BERANDA ================= */
 #home{overflow:hidden}
 .pat{position:absolute;inset:-25%;opacity:.045;background-repeat:repeat;transform:rotate(-12deg);pointer-events:none}
@@ -778,6 +779,7 @@ body.refreshing::before{opacity:1;animation:refr 1.1s linear infinite}
       <button class="htile" id="mKalk"><svg class="icon" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span>Kalkulator</span></button>
     </nav>
   </div>
+  <div class="version-tag">V9.0</div>
 </section>
 
 <!-- ======================= INPUT ======================= -->
