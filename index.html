@@ -42,7 +42,7 @@ input{font-family:inherit;color:inherit;user-select:text;-webkit-user-select:tex
 #input .keys{row-gap:calc(var(--c)*1.4)}
 .bkb{height:calc(var(--c)*6.2);border-radius:999px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:calc(var(--c)*1.2);font-weight:700;font-size:calc(var(--c)*2.2);flex-shrink:0;width:100%;transition:transform .1s}
 .bkb:active{transform:scale(.98)}.bkb .icon{font-size:calc(var(--c)*2.8)}
-.bkrow{padding:0 calc(var(--c)*3) calc(var(--c)*3);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:calc(var(--c)*2.4)}
+.bkrow{padding:0 calc(var(--c)*3) calc(var(--c)*3);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:calc(var(--c)*2.4)}\n#riwayat .bkrow{grid-template-columns:minmax(0,1fr) auto;align-items:center}#riwayat .rAddBtn{width:calc(var(--c)*5.2);height:calc(var(--c)*5.2);border:0;background:var(--ink);color:#fff}#riwayat .rAddBtn:active{transform:scale(.96)}
 #riwayat .hcard{margin-bottom:calc(var(--c)*1.6)}#laporan .lbody,#closing .cbody{padding-bottom:calc(var(--c)*1.6)}
 .rb{width:calc(var(--c)*4.4);height:calc(var(--c)*4.4);border-radius:50%;border:1.5px solid #C9C7C1;display:flex;align-items:center;justify-content:center;font-size:calc(var(--c)*2);flex-shrink:0}
 .rb:active{background:rgba(0,0,0,.06)}
@@ -884,7 +884,7 @@ body.refreshing::before{opacity:1;animation:refr 1.1s linear infinite}
     <div class="srch hidden" id="rSearch"><input id="rQ" placeholder="Cari kode transaksi, mis. 004" inputmode="numeric"></div>
     <div class="tlist" id="rList"></div>
   </div>
-  <div class="bkrow"><button class="bkb" data-go="home" aria-label="Kembali"><svg class="icon" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Kembali</span></button></div>
+  <div class="bkrow"><button class="bkb" data-go="home" aria-label="Kembali"><svg class="icon" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Kembali</span></button><button class="rb rAddBtn" id="rAddBtn" aria-label="Tambah transaksi" title="Tambah transaksi"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
 </section>
 <div class="ov" id="npOv" role="dialog" aria-modal="true" aria-label="Isi nominal">
   <div class="modal npm">
@@ -1246,8 +1246,8 @@ $('input').addEventListener('keydown',e=>{
   else if(e.target.tagName==='INPUT')e.target.blur();
 });
 function resetInput(){items.forEach(i=>{i.q=0;i.disc=0;if(i.man)i.harga=0;});pruneDyn();gdisc=0;ed=null;edErr='';npClose();render();}
-$('plusBtn').onclick=()=>go('input');
-$('luarBtn').onclick=()=>{EDIT=null;resetInput();LUAR=true;go('input');edUI();render();};
+$('plusBtn').onclick=()=>{manualTrxDate=null;go('input');};
+$('luarBtn').onclick=()=>{manualTrxDate=null;EDIT=null;resetInput();LUAR=true;go('input');edUI();render();};
 
 /* =================== KALKULATOR =================== */
 const CK={toks:[],cur:'',done:false};const OPS={'+':'+','-':'−','*':'×','/':'÷'};
@@ -1612,7 +1612,7 @@ function hapusTrx(kode){
   sdb();flush();return jam;
 }
 function finishPay(metode,bayar){
-  try{const wasEdit=!!EDIT,trx=saveTrx(buildTrx(metode,bayar));SND.play('pay');closePay();$('edOv').classList.remove('on');EDIT=null;LUAR=false;edUI();resetInput();curStruk=trx;strukFrom='baru';
+  try{const wasEdit=!!EDIT,trx=saveTrx(buildTrx(metode,bayar));manualTrxDate=null;SND.play('pay');closePay();$('edOv').classList.remove('on');EDIT=null;LUAR=false;edUI();resetInput();curStruk=trx;strukFrom='baru';
     const off=API_URL&&!navigator.onLine;
     const drawer=trx.luar?false:wasEdit?(trx.selisihMetode==='CASH'||trx.selisihMetode==='SPLIT'||trx.selisihMetode==='KEMBALI'):trx.metode!=='QRIS';
     // langsung cetak struk (laci terbuka bila ada uang cash), lalu kembali ke Beranda / Riwayat
@@ -1949,6 +1949,7 @@ $('rSearchBtn').onclick=()=>{const h=$('rSearch').classList.toggle('hidden');$('
 $('rQ').oninput=renderRiwayat;
 $('rDate').addEventListener('pointerdown',()=>{if(!$('rDate').value)$('rDate').value=rDate;});$('rDate').value=rDate||todayStr();
 $('rDate').onchange=()=>{if($('rDate').value){rDate=$('rDate').value;loadRiwayat();}};
+$('rAddBtn').onclick=()=>{if(EDIT||LUAR)return;manualTrxDate=rDate||todayStr();resetInput();go('input');toast('Transaksi akan dicatat pada '+fmtShort(manualTrxDate),2200);};
 $('rDateLbl').onclick=()=>{rDate=todayStr();loadRiwayat();};
 $('mRiwayat').onclick=()=>{rDate=todayStr();$('rQ').value='';$('rSearch').classList.add('hidden');$('rSearchBtn').classList.remove('dark');go('riwayat');loadRiwayat();};
 
