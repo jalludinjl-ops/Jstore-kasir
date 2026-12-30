@@ -1081,6 +1081,7 @@ function busy(on,txt){$('busy').textContent=txt||'Memuat…';$('busy').classList
 let __needReload=false;   // setelah print ke RawBT, muat ulang halaman saat pindah ke Beranda/Input (sama efeknya dengan tutup-buka aplikasi)
 /* Navigasi + tombol back tablet: back = kembali ke halaman sebelumnya, tidak menutup aplikasi */
 let curView='home';
+let manualTrxDate=null; // tanggal tujuan untuk transaksi tambahan dari halaman Riwayat
 let LUAR=false;  // mode transaksi luar toko (★): tidak masuk closing, tetap masuk laporan
 let EDIT=null;   // transaksi yang sedang diedit: {kode, old, parts:{cash,qris}}
 function showView(v){if(v!=='input'&&(EDIT||LUAR)){EDIT=null;LUAR=false;edUI();resetInput();}curView=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));const el=$(v);bump(el,'vin');if(v==='home')stagger(el,'.hmid > *');}
@@ -1524,7 +1525,7 @@ function buildTrx(metode,bayar){
     kembali:df>0&&metode==='CASH'?bayar-df:df>0&&metode==='SPLIT'?bayar-SP.c:0});
 }
 function buildTrx0(metode,bayar,T,w){
-  return {tanggal:`${w.y}-${pad(w.m+1)}-${pad(w.d)}`,jam:`${pad(w.h)}:${pad(w.min)}:${pad(w.s)}`,
+  return {tanggal:manualTrxDate||`${w.y}-${pad(w.m+1)}-${pad(w.d)}`,jam:`${pad(w.h)}:${pad(w.min)}:${pad(w.s)}`,
     items:items.filter(i=>i.q).map(i=>({nama:label(i),harga:i.harga,qty:i.q,subtotal:i.q*i.harga,diskon:i.disc})),
     pcs:T.pcs,subtotal:T.g,diskonItem:T.id,diskonTambahan:gdisc,diskon:T.d,total:T.t,metode,bayar,kembali:metode==='CASH'?bayar-T.t:metode==='SPLIT'?bayar-SP.c:0,
     ...(metode==='SPLIT'?{bayarCash:SP.c,bayarQris:SP.q}:{}),status:'AKTIF'};
@@ -1612,11 +1613,11 @@ function hapusTrx(kode){
   sdb();flush();return jam;
 }
 function finishPay(metode,bayar){
-  try{const wasEdit=!!EDIT,trx=saveTrx(buildTrx(metode,bayar));manualTrxDate=null;SND.play('pay');closePay();$('edOv').classList.remove('on');EDIT=null;LUAR=false;edUI();resetInput();curStruk=trx;strukFrom='baru';
+  try{const wasEdit=!!EDIT,wasManual=!!manualTrxDate,trx=saveTrx(buildTrx(metode,bayar));manualTrxDate=null;SND.play('pay');closePay();$('edOv').classList.remove('on');EDIT=null;LUAR=false;edUI();resetInput();curStruk=trx;strukFrom='baru';
     const off=API_URL&&!navigator.onLine;
     const drawer=trx.luar?false:wasEdit?(trx.selisihMetode==='CASH'||trx.selisihMetode==='SPLIT'||trx.selisihMetode==='KEMBALI'):trx.metode!=='QRIS';
     // langsung cetak struk (laci terbuka bila ada uang cash), lalu kembali ke Beranda / Riwayat
-    printModel(receiptModel(trx),drawer,null,()=>{if(wasEdit){rDate=todayStr();$('rQ').value='';showView('riwayat');try{history.replaceState({v:'riwayat'},'');}catch(_){}loadRiwayat();}else go('home');});
+    printModel(receiptModel(trx),drawer,null,()=>{if(wasEdit||wasManual){rDate=trx.tanggal;$('rDate').value=rDate;$('rQ').value='';showView('riwayat');try{history.replaceState({v:'riwayat'},'');}catch(_){}loadRiwayat();}else go('home');});
     if(!isAndroid)return;
     setTimeout(()=>toast(off?'Tersimpan di tablet · #'+trx.kode+' · terkirim saat online':'Transaksi #'+trx.kode+' tersimpan · mencetak struk…',2500),50);
   }
@@ -1879,7 +1880,7 @@ async function swr(name,dari,sampai,draw){
 }
 const SKEL=n=>Array.from({length:n},()=>'<div class="skel"></div>').join('');
 async function loadRiwayat(){
-  const isToday=rDate===todayStr();$('rDateLbl').classList.toggle('hidden',isToday);
+  const isToday=rDate===todayStr();$('rDateLbl').classList.toggle('hidden',isToday);$('rAddBtn').classList.toggle('hidden',isToday);
   $('rDateLbl').innerHTML=isToday?'':`${fmtShort(rDate)}<small>${HARI[dowOf(rDate)]}</small>`;
   await swr('r',rDate,rDate,(list,skel)=>{
     if(skel){rRows=[];$('rOmzet').textContent='Rp …';$('rCount').textContent='…';$('rList').innerHTML=SKEL(6);return;}
